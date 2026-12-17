@@ -135,9 +135,10 @@ footer { padding: 24px 0; border-top: 1px solid var(--line); color: #53644c; fon
   .site-header, footer { width: calc(100% - 40px); }
   .site-header { padding: 20px 0; }
   main { max-width: 480px; padding-top: 28px; }
-  .app-main { max-width: none; }
+  .app-main { max-width: none; padding-top: 12px; }
   #generator { grid-template-columns: 1fr; grid-template-areas: "intro" "card" "examples"; gap: 0; }
-  .intro { padding-bottom: 30px; }
+  .intro { padding: 0 0 30px; }
+  .intro h1 { font-size: clamp(36px, 11vw, 44px); }
   .examples { max-width: none; margin: 24px 0 0; }
   h1 { font-size: 50px; letter-spacing: -2.5px; }
   .eyebrow { margin-bottom: 22px; }
@@ -185,7 +186,6 @@ dialog h3 { font-size: 12px; }
   .launch-mode .launch-links { margin-top: 8px; }
 }
 @media (max-width: 380px) {
-  .intro h1 { font-size: min(50px, 14vw); }
   .header-links { gap: 10px; }
   .header-links .source-link { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 11px; }
   .launch-mode .launch-actions { gap: 8px; }
