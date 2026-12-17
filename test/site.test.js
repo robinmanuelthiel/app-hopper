@@ -14,7 +14,7 @@ test('pages show privacy points once and retain footer navigation to the imprint
     const footer = source.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1];
     assert.ok(footer, `${page}: missing footer`);
     const privacy = page === 'index.html'
-      ? source.match(/<ul class="privacy-badges"[^>]*>([\s\S]*?)<\/ul>/)?.[1]
+      ? source.match(/<ul class="privacy-note"[^>]*>([\s\S]*?)<\/ul>/)?.[1]
       : footer;
     assert.ok(privacy, `${page}: missing privacy points`);
     for (const point of ['No tracking', 'No stored links', 'Just your browser']) {
@@ -39,6 +39,7 @@ test('the homepage explains app-first opening with a user-chosen browser fallbac
   const intro = source.match(/<div class="intro">([\s\S]*?)<\/div>/)?.[1];
   assert.match(intro, /tries the app first and offers a browser option when you need it/);
   assert.match(intro, /href="\.\/teach\/"/);
+  assert.ok(intro.indexOf('class="privacy-note"') > intro.indexOf('class="lead"'), 'Privacy notes should follow the introduction');
   assert.doesNotMatch(intro, /automatically redirect|fully private/i);
 });
 
