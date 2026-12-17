@@ -20,7 +20,7 @@ test('every contributed template has complete form fields and a valid, round-tri
     assert.match(template.id, /^[a-z][a-z0-9-]*$/);
     assert.ok(!ids.has(template.id), `Duplicate template: ${template.id}`);
     ids.add(template.id);
-    assert.deepEqual(Object.keys(template.fields).sort(), ['app-url', 'hint', 'web-url']);
+    assert.deepEqual(Object.keys(template.fields).sort(), ['app-name', 'app-url', 'hint', 'web-url']);
     for (const field of Object.values(template.fields)) assert.equal(typeof field.enabled, 'boolean');
     assert.ok(template.name && template.description && template.guidance.length);
     const example = templateInput(template.id, template.example);
@@ -66,4 +66,12 @@ test('plugin package versions agree and marketplace points to the real plugin', 
   assert.equal(plugin.version, pkg.version);
   assert.equal(marketplace.plugins[0].name, plugin.name);
   assert.equal(marketplace.plugins[0].source, './');
+});
+
+
+test('Obsidian example hint is exactly its complete vault-relative file path', () => {
+  const example = getTemplate('obsidian').example;
+  const url = new URL(example['app-url']);
+  assert.equal(example.hint, url.searchParams.get('file'));
+  assert.equal(example.hint, 'Projects/Hello world.md');
 });

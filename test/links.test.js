@@ -12,16 +12,18 @@ test('the bare landing page is the generator', () => {
 });
 
 test('at least one nonempty field is required', () => {
-  for (const input of [{}, { hint: '   ' }, { 'app-url': '', 'web-url': '' }]) {
+  for (const input of [{}, { hint: '   ' }, { 'app-url': '', 'web-url': '' }, { 'app-name': 'Only a name' }]) {
     assert.throws(() => createLink(BASE, input), /Add an app URL/);
   }
 });
 
 test('every nonempty field combination round-trips through the fragment', () => {
-  for (let mask = 1; mask < 8; mask++) {
+  for (let mask = 1; mask < 16; mask++) {
+    if (mask === 8) continue;
     const input = {};
     if (mask & 1) input['app-url'] = APP;
     if (mask & 2) input['web-url'] = WEB;
+    if (mask & 8) input['app-name'] = 'My app';
     if (mask & 4) input.hint = 'Projects/Hello world 🦗\nA second line & 100% useful #context';
     const output = new URL(createLink(BASE, input));
     assert.equal(output.search, '');
@@ -33,7 +35,7 @@ test('the generator drops previous query and fragment data', () => {
   const output = new URL(createLink(`${BASE}?not-for-server=secret#hint=old`, { hint: 'new' }));
   assert.equal(output.origin + output.pathname, BASE);
   assert.equal(output.search, '');
-  assert.deepEqual(parseLink(output.hash), { 'app-url': '', 'web-url': '', hint: 'new' });
+  assert.deepEqual(parseLink(output.hash), { 'app-url': '', 'web-url': '', hint: 'new', 'app-name': '' });
 });
 
 test('mail message IDs, unicode, percent signs, and nested fragments survive encoding once', () => {
@@ -41,6 +43,7 @@ test('mail message IDs, unicode, percent signs, and nested fragments survive enc
     'app-url': 'ms-outlook://emails/message/open?restID=AAMk%2F%2B%3D',
     'web-url': 'https://outlook.office.com/mail/deeplink/read/AAMk%2F%2B%3D?x=1&y=2',
     hint: 'Öffne die Notiz: 你好 + # & %',
+    'app-name': 'Email + Notes',
   };
   assert.deepEqual(parseLink(new URL(createLink(BASE, input)).hash), input);
 });
@@ -107,4 +110,27 @@ test('oversized fields are rejected before launching', () => {
   assert.throws(() => validateLink({ hint: 'x'.repeat(2001) }), /2,000/);
   assert.throws(() => validateLink({ 'web-url': `https://example.com/${'x'.repeat(16384)}` }), /too long/);
   assert.throws(() => parseLink(`#hint=${'x'.repeat(120001)}`), /too long/);
+});
+
+test('app names are optional display metadata and old links remain valid', () => {
+  assert.equal(parseLink('#app-url=myapp%3A%2F%2Fopen')['app-name'], '');
+  assert.equal(appName('myapp://open', 'My app'), 'My app');
+  assert.equal(appName(APP, 'My notes'), 'My notes');
+  const input = { 'app-url': 'myapp://open', 'app-name': 'My app · 工作 & <b>100%</b>' };
+  const link = parseLink(new URL(createLink(BASE, input)).hash);
+  assert.equal(link['app-name'], input['app-name']);
+  assert.equal(appName(link['app-url'], link['app-name']), input['app-name']);
+  assert.throws(() => parseLink('#app-name=My+app'), /Add an app URL/);
+  assert.throws(() => parseLink('#hint=note&app-name=a&app-name=b'), /repeated/);
+  for (const name of ['a'.repeat(81), 'Two\nlines', 'A\tB']) {
+    assert.throws(() => validateLink({ hint: 'note', 'app-name': name }), /80 characters on one line/);
+  }
+});
+
+test('plain-text skill examples decode without running a builder', () => {
+  const encoded = '#app-url=myapp%3A%2F%2Fopen%2F42&hint=Projects%2FIdeas.md&app-name=My%20app';
+  assert.deepEqual(parseLink(encoded), {
+    'app-url': 'myapp://open/42', 'web-url': '', hint: 'Projects/Ideas.md', 'app-name': 'My app',
+  });
+  assert.equal(parseLink('#hint=A%2BB%20%26%20C').hint, 'A+B & C');
 });

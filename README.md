@@ -10,41 +10,32 @@ A tiny, static deep-link bridge with a local URL generator. Turn an app URL into
 
 ## Templates
 
-Choose a creation helper or start with **Generic**, the default. **Use example** fills the form with fictional, editable destinations. Switching templates keeps a separate draft for each; disabled fields never enter generated links.
+Start with **Generic**, the default, or choose an app. The info button next to Template contains guidance and a **Fill example** option. The form keeps the same size when switching templates, and each template keeps its own draft; disabled fields never enter generated links.
 
-- **Generic:** any native app scheme, including unknown/custom schemes; optional web fallback and hint. Executable, file, web, and browser-internal URLs are blocked in the app field.
-- **Obsidian:** `obsidian://open` with a vault and note path. Web URL is disabled; use the hint for the vault-relative path. For a note that already has a published web version, use Generic.
+- **Generic:** any native app scheme, including unknown/custom schemes; optional app name, web fallback, and hint. Executable, file, web, and browser-internal URLs are blocked in the app field.
+- **Obsidian:** `obsidian://open` with a vault and note path. Web URL is disabled; use only the full vault-relative file path (including `.md`) as the hint, with no extra text. For a note that already has a published web version, use Generic.
 - **Outlook:** a message deep link and an optional existing Outlook web link. The fictional example illustrates the syntax, not universal exact-message support.
 
-Templates do not add fields to generated links. Existing links keep working, including Generic Obsidian links with an explicitly supplied web fallback.
+Templates are creation aids, not a field in the URL. Existing links keep working, including Generic Obsidian links with an explicitly supplied web fallback.
 
 ## How it works
 
-The landing page is a generator with three fields:
+The landing page is a generator with four fields:
 
 - `app-url`: an app's complete deep link. App Hopper tries opening it automatically and keeps an **Open in App** retry button available.
 - `web-url`: an optional HTTPS fallback. When supplied, an **Open in Web** button appears. It never redirects to the web automatically.
-- `hint`: optional plain text, such as a note path or instructions. No Markdown or HTML is interpreted.
+- `hint`: optional plain text, such as a note path or instructions, with a copy button on the link page. No Markdown or HTML is interpreted.
+- `app-name`: an optional readable name for the opening heading, especially for custom apps. Known app names are recognized when omitted. Maximum 80 characters, on one line.
 
-All fields are optional, but at least one must be nonempty. A hint-only link works too. Links are constructed and resolved entirely from the URL fragment; nothing needs to be registered or saved.
+All fields are optional, but at least one of `app-url`, `web-url`, or `hint` must be nonempty. An app name alone is not a destination. A hint-only link works too. Links are constructed and resolved entirely from the URL fragment; nothing needs to be registered or saved.
 
-Example, using fictional data:
+Construct links as text—no code execution required. Append `#` to the base URL, then join the nonempty `key=encoded-value` fields with `&`:
 
 ```text
-https://robinmanuelthiel.github.io/app-hopper/#app-url=obsidian%3A%2F%2Fopen%3Fvault%3DDemo%26file%3DIdeas&hint=Open+Ideas+in+the+Demo+vault
+https://robinmanuelthiel.github.io/app-hopper/#app-url=myapp%3A%2F%2Fopen%2F42&hint=Projects%2FIdeas.md&app-name=My%20app
 ```
 
-Programmatically, use the exact field names and encode them with `URLSearchParams`:
-
-```js
-const fields = new URLSearchParams({
-  'app-url': 'obsidian://open?vault=Demo&file=Ideas',
-  hint: 'Open Ideas in the Demo vault',
-});
-const link = `https://robinmanuelthiel.github.io/app-hopper/#${fields}`;
-```
-
-Do not put destinations in query parameters before `#`.
+Percent-encode each complete value once: `:` → `%3A`, `/` → `%2F`, `?` → `%3F`, `=` → `%3D`, `&` → `%26`, `#` → `%23`, `+` → `%2B`, `%` → `%25`, and spaces → `%20` (or `+` in the outer fragment). Leave letters, digits, `-._~` unchanged. UTF-8 percent-encode other characters. Existing inner URL escapes need an outer layer: an inner `%20` becomes `%2520` when wrapped. Do not put destinations before `#`. See the [skill](skills/app-hopper/SKILL.md) for complete plain-text examples for each template.
 
 ## App schemes
 
@@ -58,7 +49,7 @@ Automatic opening is best-effort. Browsers and messenger webviews may require a 
 
 Obsidian has no automatic web equivalent: provide a hint unless the note already has a web-accessible version. App Hopper never publishes note contents.
 
-The launch page uses the available viewport height, including mobile browser chrome/safe-area insets, with app/web actions first. Long hints scroll within their own bounded region; URLs and safety information are in a separate details dialog. The generator and agent documentation remain ordinary scrollable pages.
+The launch page uses the available viewport height, including mobile browser chrome/safe-area insets, with app/web actions first. Long hints scroll within their own bounded region; the link-details control and create-link shortcut sit outside the white card. URLs and safety information are in a separate details dialog. The generator and agent documentation remain ordinary scrollable pages.
 
 ## Privacy
 
@@ -129,8 +120,8 @@ For other Agent Skills-compatible tools, install the `skills/app-hopper/` folder
 ## Add a template
 
 1. Add an entry to **`site/src/templates.js`**. No UI rewrite or runtime dependency is needed. Use a unique kebab-case `id`, a `name`, `description`, and `schemes` (`null` for unrestricted native schemes, or a list such as `['mailto:']`).
-2. Define all three `fields`: `app-url`, `web-url`, `hint`. Each needs `enabled` and a `placeholder`; `help` is optional. Set `enabled: false` for inapplicable inputs and omit them from `example` and `patterns`.
-3. Provide `patterns` explaining the field syntax, `guidance` for agents, and a valid `example` with fictional destinations. Explain platform/permission limits rather than implying universal app support. Preserve Generic as the first/default entry.
+2. Define all four `fields`: `app-name`, `app-url`, `web-url`, `hint`. Each needs `enabled` and a `placeholder`; `help` is optional. Set `enabled: false` for inapplicable inputs and omit them from `example` and `patterns`.
+3. Provide `patterns` explaining the field syntax, `guidance` for agents that does not require code execution, and a valid `example` with fictional destinations. Explain platform/permission limits rather than implying universal app support. Preserve Generic as the first/default entry.
 4. Run `npm run build:resources`. It regenerates the template sections in the canonical skill, the website's downloadable/displayed skill, and the upload ZIP from the same catalog. For general skill-procedure changes, edit only the text outside the generated template block in `skills/app-hopper/SKILL.md`.
 5. Bump the version in **both `package.json` and `.claude-plugin/plugin.json`** whenever published skill content changes, so Claude can detect updates. Keep version metadata in the manifest, not duplicated in the marketplace entry.
 6. Run `npm run check` and `npm test`; check the form, disabled fields, example link and mobile launcher in a browser. Add focused tests only for new behavior or validation risks. If an app requires additional URL validation, add that to `site/src/links.js` with a test.
@@ -143,6 +134,7 @@ An entry follows this shape (expand each field as described above):
   id: 'email', name: 'Email', description: 'Compose a message.',
   schemes: ['mailto:'],
   fields: {
+    'app-name': { enabled: true, placeholder: 'Email' },
     'app-url': { enabled: true, placeholder: 'mailto:hello@example.com' },
     'web-url': { enabled: false, placeholder: 'Not used' },
     hint: { enabled: true, placeholder: 'Compose a message to the example team' },

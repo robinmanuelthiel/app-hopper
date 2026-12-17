@@ -7,7 +7,8 @@ export const APP_SCHEMES = Object.freeze({
   'applenotes:': 'Apple Notes',
 });
 
-const FIELDS = ['app-url', 'web-url', 'hint'];
+const FIELDS = ['app-url', 'web-url', 'hint', 'app-name'];
+const DESTINATIONS = ['app-url', 'web-url', 'hint'];
 const MAX_URL = 16384;
 const MAX_HINT = 2000;
 const MAX_FRAGMENT = 120000;
@@ -45,9 +46,12 @@ function validateUrl(value, field) {
 
 export function validateLink(input) {
   const link = Object.fromEntries(FIELDS.map(key => [key, String(input[key] ?? '').trim()]));
-  if (!FIELDS.some(key => link[key])) throw new Error('Add an app URL, a web URL, or a hint.');
+  if (!DESTINATIONS.some(key => link[key])) throw new Error('Add an app URL, a web URL, or a hint.');
   for (const key of ['app-url', 'web-url']) {
     if (link[key]) link[key] = validateUrl(link[key], key);
+  }
+  if (link['app-name'].length > 80 || /[\u0000-\u001f\u007f]/u.test(link['app-name'])) {
+    throw new Error('Keep the app name to 80 characters on one line.');
   }
   if (link.hint.length > MAX_HINT) throw new Error('Keep the hint under 2,000 characters.');
   return link;
@@ -74,7 +78,8 @@ export function parseLink(hash) {
   return validateLink(Object.fromEntries(params));
 }
 
-export function appName(value) {
+export function appName(value, name = '') {
+  if (name) return name;
   const scheme = new URL(value).protocol;
   return APP_SCHEMES[scheme] ?? scheme.slice(0, -1);
 }

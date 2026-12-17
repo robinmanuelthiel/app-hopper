@@ -7,32 +7,55 @@ description: Build shareable HTTPS App Hopper links for Obsidian, Outlook, or cu
 
 Use App Hopper to wrap native deep links in clickable HTTPS links for messengers and other surfaces that block custom schemes.
 
-## Build a link
+## Build a link as text
 
-1. Obtain the actual app destination, an existing HTTPS web destination if available, and optional plain-text context. Do not invent message IDs, vault names, note paths, permissions, or browser equivalents. Omit any unavailable field; ask only if no usable destination or hint remains.
-2. Choose the matching template below, or Generic for another app. Templates guide creation only; do not add a template ID to the link.
-3. Set at least one nonempty field: `app-url`, `web-url`, or `hint`. Keep hints to 2,000 characters and each URL to 16,384 characters. Never include credentials, access tokens, or other secrets.
-4. Build the fragment with `URLSearchParams` or equivalent form encoding. Encode inner URL values first, then the complete inner URL once as the outer field value. Preserve already-encoded deep links. Keep destinations after `#`, never in the hosting URL's query string.
+No code, script, or tool execution is needed. Compose this HTTPS URL directly:
 
-```js
-const base = 'https://robinmanuelthiel.github.io/app-hopper/';
-const fields = {
-  'app-url': 'obsidian://open?vault=Demo&file=Projects%2FHello%20world',
-  hint: 'Demo → Projects/Hello world',
-};
-const params = new URLSearchParams(
-  Object.entries(fields).filter(([, value]) => value?.trim()),
-);
-const link = `${base}#${params.toString()}`;
+```text
+https://robinmanuelthiel.github.io/app-hopper/#app-url={encoded-app-url}&web-url={encoded-web-url}&hint={encoded-hint}&app-name={encoded-app-name}
 ```
 
-5. Verify that decoding the fragment once recovers the intended fields, that `web-url` is HTTPS without embedded credentials, and that no duplicate or unknown keys were added. Generic accepts custom native schemes, but App Hopper blocks executable, file, web, and browser-internal URLs in `app-url`. Obsidian is limited to `obsidian://open`.
-6. Return a clickable Markdown link with a meaningful label, such as `[Open note](GENERATED_HTTPS_URL)`. If the user also wants a separate `(Web)` link, use the verified web URL. Do not add a Web link when no real web view exists. With another deployment, substitute only the base HTTPS URL.
+- Include only fields that have values. At least one of `app-url`, `web-url`, or `hint` is required; `app-name` alone is not a destination.
+- `app-name` is an optional readable name for the “Opening …” heading, particularly for Generic/custom apps. Without it, known apps use their recognized name; unknown apps use their scheme name. Keep it to 80 characters on one line.
+- Use actual destinations and available context. Never invent email IDs, vault names, file paths, or browser equivalents. With no usable destination or hint, ask for one. Keep hints to 2,000 characters and each URL to 16,384 characters. Do not include secrets.
+- Choose the matching template below, or Generic. The template ID is not a URL field.
+
+### Encoding by substitution
+
+For each complete field value, keep letters, digits, `-`, `.`, `_`, and `~` as they are and percent-encode the other characters. Common replacements:
+
+```text
+space → %20 (a + also represents a space in the outer fragment)
+: → %3A      / → %2F      ? → %3F      = → %3D
+& → %26      # → %23      + → %2B      % → %25
+```
+
+Encode non-ASCII characters as their UTF-8 percent escapes. Apply replacements to the original characters once, not recursively to the percent signs you just introduced. Separate the encoded fields with literal `&` and each key/value with literal `=`. Keep all fields after `#`, not in the hosting URL's query string.
+
+Inner URLs have their own encoding layer: if a working app URL already contains `%20`, encode that literal `%` as `%25` in the outer field, yielding `%2520`. Do not re-encode the inner URL itself or replace its IDs.
+
+For example, these values:
+
+```text
+app-name: My app
+app-url: myapp://open/42
+hint: Projects/Ideas.md
+```
+
+become this shareable link:
+
+```text
+https://robinmanuelthiel.github.io/app-hopper/#app-url=myapp%3A%2F%2Fopen%2F42&hint=Projects%2FIdeas.md&app-name=My%20app
+```
+
+Check that one decoding pass recovers the intended field values. Use exact field names once each. Web URLs must be HTTPS without credentials; app URLs must use native schemes, not executable, file, web, or browser-internal schemes. Obsidian is limited to `obsidian://open`.
+
+Return a clickable Markdown link with a meaningful label, such as `[Open note](GENERATED_HTTPS_URL)`. Include a separate `(Web)` link only if requested and a real web destination exists. For another App Hopper deployment, change only the base HTTPS URL.
 
 ## Behavior and privacy
 
 - An `app-url` triggers a best-effort automatic app-opening attempt. The landing page retains an Open in App retry button and offers Open in Web only when `web-url` exists. It never automatically redirects to the web.
-- A web-only or hint-only link is valid. The browser button is manual. Long hints remain readable in a contained region; technical destinations are under Link details & safety.
+- A web-only or hint-only link is valid. The browser button is manual. Hints have a copy button; long hints stay in a contained region. Link details & safety sits outside the action card.
 - Generated links are not saved by App Hopper. URL fragments are not sent in hosting HTTP requests, but are not encrypted: the full link may be visible to its recipients, messenger, browser history, or extensions.
 - App Hopper does not read email or notes, grant access, verify a sender, or verify arbitrary app-handler actions. Use trusted destinations. Never publish private content merely to create a fallback.
 - Browser/webview restrictions may require another tap or opening Safari/Chrome. Verify native handoff on the recipient's actual device and the intended item; a browser UI check does not prove an app opened.
@@ -44,16 +67,18 @@ Examples below use fictional data. Replace it with authorized real destinations;
 <!-- templates:start -->
 ### Generic (default)
 
-Any native app scheme, including custom ones. Add any combination; one field is all it takes.
+Any native app scheme, including custom ones. Add a destination or hint, plus an optional app name.
 
 Field template:
 
 ```text
+app-name: {app-display-name}
 app-url: {app-scheme}://{destination}
 web-url: https://{host}/{path}
 hint: {plain-text-context}
 ```
 
+- Set app-name to the app’s readable name so the heading can say Opening My app. If omitted, known schemes use their app name and unknown schemes use the scheme name.
 - Use a known-working deep link for the recipient’s app. Unknown custom schemes are accepted; acceptance does not verify the handler or its actions.
 - Omit either URL when unavailable. Web-only and hint-only links are valid. Never invent a web equivalent or publish private content to make one.
 
@@ -61,6 +86,7 @@ Example fields:
 
 ```json
 {
+  "app-name": "My app",
   "app-url": "myapp://open/item/123",
   "web-url": "https://example.com/items/123",
   "hint": "Item 123 in the example app"
@@ -70,7 +96,7 @@ Example fields:
 Example App Hopper URL:
 
 ```text
-https://robinmanuelthiel.github.io/app-hopper/#app-url=myapp%3A%2F%2Fopen%2Fitem%2F123&web-url=https%3A%2F%2Fexample.com%2Fitems%2F123&hint=Item+123+in+the+example+app
+https://robinmanuelthiel.github.io/app-hopper/#app-url=myapp%3A%2F%2Fopen%2Fitem%2F123&web-url=https%3A%2F%2Fexample.com%2Fitems%2F123&hint=Item+123+in+the+example+app&app-name=My+app
 ```
 
 ### Obsidian
@@ -81,28 +107,28 @@ Field template:
 
 ```text
 app-url: obsidian://open?vault={url-encoded-vault}&file={url-encoded-note-path}
-hint: {vault} → {vault-relative-note-path}
+hint: {complete-vault-relative-file-path.md}
 ```
 
 Do not set `web-url` for this template.
 
-- Build the inner vault and file query with URLSearchParams or encode each value with encodeURIComponent, then encode that complete deep link into App Hopper’s outer fragment.
-- Use only obsidian://open, not commands that create or edit notes. Include the vault name and vault-relative path in the hint; omit web-url.
+- Percent-encode the vault and file values inside the Obsidian URL first, then encode that complete URL as the outer app-url value. Existing percent signs become %25 in the outer layer.
+- Use only obsidian://open, not commands that create or edit notes. The hint is only the complete vault-relative file path, including folders and .md, without a vault label or other text; omit web-url.
 - The recipient needs Obsidian and that vault/note on their device. For an independently published note with a real web URL, choose Generic instead.
 
 Example fields:
 
 ```json
 {
-  "app-url": "obsidian://open?vault=Demo&file=Projects%2FHello%20world",
-  "hint": "Demo → Projects/Hello world"
+  "app-url": "obsidian://open?vault=Demo&file=Projects%2FHello%20world.md",
+  "hint": "Projects/Hello world.md"
 }
 ```
 
 Example App Hopper URL:
 
 ```text
-https://robinmanuelthiel.github.io/app-hopper/#app-url=obsidian%3A%2F%2Fopen%3Fvault%3DDemo%26file%3DProjects%252FHello%2520world&hint=Demo+%E2%86%92+Projects%2FHello+world
+https://robinmanuelthiel.github.io/app-hopper/#app-url=obsidian%3A%2F%2Fopen%3Fvault%3DDemo%26file%3DProjects%252FHello%2520world.md&hint=Projects%2FHello+world.md
 ```
 
 ### Outlook

@@ -1,6 +1,6 @@
 {
   "name": "app-hopper",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "One link. Into your app. A static, privacy-first deep-link bridge.",
   "type": "module",

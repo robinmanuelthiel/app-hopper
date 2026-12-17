@@ -20,7 +20,7 @@
       <span>app hopper<span class="brand-dot">.</span></span>
     </a>
     <nav class="header-links" aria-label="Resources">
-      <a class="source-link" href="./teach/">Teach your agent</a>
+      <a class="button primary teach-link" href="./teach/">Teach your agent <span aria-hidden="true">↗</span></a>
       <a class="source-link" href="https://github.com/robinmanuelthiel/app-hopper" rel="noopener noreferrer">View source <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
@@ -34,30 +34,29 @@
       </div>
       <div class="card generator-card">
         <div class="card-heading"><h2>Make your next hop</h2><span class="pill">NO SIGN-UP</span></div>
-        <p class="card-description" id="template-description">Add any combination. One field is all it takes.</p>
         <form id="link-form" novalidate autocomplete="off">
           <div class="field template-picker">
-            <label for="template">Template <span>creation helper</span></label>
+            <label for="template">Template</label>
             <div class="template-controls">
-              <select id="template" aria-describedby="template-description"></select>
-              <button id="use-example" class="button secondary" type="button">Use example</button>
+              <div class="select-wrap"><select id="template"></select></div>
+              <button id="template-info" class="icon-button" type="button" aria-label="About this template" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v2"/></svg></button>
             </div>
-            <p class="field-help">Examples are fictional. Replace them with your own destinations.</p>
+          </div>
+          <div class="field">
+            <label for="app-name">App name <span>optional</span></label>
+            <input id="app-name" name="app-name" type="text" maxlength="80" placeholder="My app">
           </div>
           <div class="field">
             <label for="app-url">App URL <span>optional</span></label>
-            <input id="app-url" name="app-url" type="text" inputmode="url" spellcheck="false" autocapitalize="off" placeholder="myapp://open/item/123" aria-describedby="app-help">
-            <p class="field-help" id="app-help"></p>
+            <input id="app-url" name="app-url" type="text" inputmode="url" spellcheck="false" autocapitalize="off" placeholder="myapp://open/item/123">
           </div>
           <div class="field">
             <label for="web-url">Web URL <span>optional</span></label>
-            <input id="web-url" name="web-url" type="text" inputmode="url" spellcheck="false" autocapitalize="off" placeholder="https://…" aria-describedby="web-help">
-            <p class="field-help" id="web-help">A browser fallback. Only shown when you provide one.</p>
+            <input id="web-url" name="web-url" type="text" inputmode="url" spellcheck="false" autocapitalize="off" placeholder="https://…">
           </div>
           <div class="field">
             <label for="hint-input">Hint <span>optional</span></label>
-            <textarea id="hint-input" name="hint" rows="2" maxlength="2000" placeholder="A note path, a little context, or a helpful nudge." aria-describedby="hint-help"></textarea>
-            <p class="field-help" id="hint-help"></p>
+            <textarea id="hint-input" name="hint" rows="2" maxlength="2000" placeholder="Path or context"></textarea>
           </div>
           <p id="form-error" class="error" role="alert"></p>
           <button class="button primary full" type="submit">Create link <span aria-hidden="true">↗</span></button>
@@ -86,10 +85,22 @@
           <a id="app-link" class="button primary" rel="noreferrer" hidden>Open in App <span aria-hidden="true">↗</span></a>
           <a id="web-link" class="button secondary" rel="noopener noreferrer" hidden>Open in Web <span aria-hidden="true">↗</span></a>
         </div>
-        <div id="hint-panel" class="hint-panel" tabindex="0" role="region" aria-label="A helpful hint" hidden><h2>A helpful hint</h2><p id="hint"></p></div>
-        <button id="show-details" class="details-button" type="button">Link details &amp; safety</button>
+        <div id="hint-panel" class="hint-panel" hidden>
+          <div class="hint-heading">
+            <h2 id="hint-title">A helpful hint</h2>
+            <button id="copy-hint" class="icon-button" type="button" aria-label="Copy hint">
+              <svg id="copy-hint-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+              <svg id="copy-hint-done" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" hidden><path d="m5 12 4 4L19 6"/></svg>
+            </button>
+          </div>
+          <p id="hint" tabindex="0" role="region" aria-labelledby="hint-title"></p>
+          <span id="hint-copy-status" class="visually-hidden" role="status"></span>
+        </div>
       </div>
-      <a href="./" class="back-link" data-home>Make your own link <span aria-hidden="true">→</span></a>
+      <div class="launch-links">
+        <button id="show-details" class="details-button" type="button">Link details &amp; safety</button>
+        <a href="./" class="back-link" data-home>Make your own link <span aria-hidden="true">→</span></a>
+      </div>
     </section>
 
     <section id="invalid" class="launch-section" aria-labelledby="invalid-title" hidden>
@@ -100,6 +111,12 @@
     </section>
     <noscript><div class="card"><h1>A tiny bit of JavaScript needed.</h1><p>App Hopper builds and resolves links locally in your browser. Enable JavaScript to continue.</p></div></noscript>
   </main>
+  <dialog id="template-details" aria-labelledby="template-info-title">
+    <div class="card-heading"><h2 id="template-info-title">Template</h2><button id="close-template-info" class="button secondary" type="button">Close</button></div>
+    <p id="template-description" class="dialog-description"></p>
+    <dl id="template-field-info"></dl>
+    <button id="use-example" class="button secondary" type="button">Fill example</button>
+  </dialog>
   <dialog id="link-details" aria-labelledby="details-title">
     <div class="card-heading"><h2 id="details-title">Link details &amp; safety</h2><button id="close-details" class="button secondary" type="button">Close</button></div>
     <div id="destination-panel" class="destination" hidden><h3>App destination</h3><p id="app-destination"></p></div>

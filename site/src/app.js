@@ -26,11 +26,19 @@ function showTemplate() {
   const template = getTemplate(selectedTemplate);
   $('template').value = template.id;
   $('template-description').textContent = template.description;
+  $('template-info-title').textContent = template.name;
+  $('template-field-info').replaceChildren();
   for (const [key, field] of Object.entries(template.fields)) {
     const input = $(key === 'hint' ? 'hint-input' : key);
     input.disabled = !field.enabled;
     input.placeholder = field.placeholder;
-    $(key === 'app-url' ? 'app-help' : key === 'web-url' ? 'web-help' : 'hint-help').textContent = field.help ?? '';
+    if (field.help) {
+      const label = document.createElement('dt');
+      label.textContent = key === 'hint' ? 'Hint' : key === 'app-name' ? 'App name' : key === 'app-url' ? 'App URL' : 'Web URL';
+      const help = document.createElement('dd');
+      help.textContent = field.help;
+      $('template-field-info').append(label, help);
+    }
     input.value = field.enabled ? drafts.get(template.id)?.[key] ?? '' : '';
   }
   clearResult();
@@ -45,11 +53,19 @@ $('template').addEventListener('change', () => {
 $('use-example').addEventListener('click', () => {
   drafts.set(selectedTemplate, getTemplate(selectedTemplate).example);
   showTemplate();
+  $('template-details').close();
 });
 
 function reset() {
   document.body.classList.remove('launch-mode');
-  if ($('link-details').open) $('link-details').close();
+  for (const dialog of [$('link-details'), $('template-details')]) {
+    if (dialog.open) dialog.close();
+  }
+  $('hint-title').textContent = 'A helpful hint';
+  $('hint-copy-status').textContent = '';
+  $('copy-hint').setAttribute('aria-label', 'Copy hint');
+  $('copy-hint-icon').toggleAttribute('hidden', false);
+  $('copy-hint-done').toggleAttribute('hidden', true);
   generator.hidden = true;
   launcher.hidden = true;
   $('invalid').hidden = true;
@@ -83,7 +99,8 @@ function render() {
   launcher.hidden = false;
   document.body.classList.add('launch-mode');
   document.title = 'Your next hop · App Hopper';
-  $('launch-title').textContent = link['app-url'] ? `Opening ${appName(link['app-url'])}…` : 'Your next hop.';
+  $('launch-title').textContent = link['app-url'] ? `Opening ${appName(link['app-url'], link['app-name'])}…` : 'Your next hop.';
+  $('launch-title').title = $('launch-title').textContent;
   $('launch-description').textContent = link['app-url']
     ? 'No app opened? Tap below, or try your usual browser.'
     : link['web-url'] ? 'Your browser destination is ready when you are.' : 'A little context to help you find your way.';
@@ -135,8 +152,33 @@ form.addEventListener('submit', event => {
 
 form.addEventListener('input', clearResult);
 
+$('template-info').addEventListener('click', () => $('template-details').showModal());
+$('close-template-info').addEventListener('click', () => $('template-details').close());
+
 $('show-details').addEventListener('click', () => $('link-details').showModal());
 $('close-details').addEventListener('click', () => $('link-details').close());
+
+$('copy-hint').addEventListener('click', async () => {
+  const hint = $('hint').textContent;
+  try {
+    await navigator.clipboard.writeText(hint);
+    if ($('hint').textContent !== hint) return;
+    $('copy-hint').setAttribute('aria-label', 'Hint copied');
+    $('copy-hint-icon').toggleAttribute('hidden', true);
+    $('copy-hint-done').toggleAttribute('hidden', false);
+    $('hint-copy-status').textContent = 'Hint copied.';
+  } catch {
+    if ($('hint').textContent !== hint) return;
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents($('hint'));
+    selection.removeAllRanges();
+    selection.addRange(range);
+    $('hint-title').textContent = 'Select and copy the hint';
+    $('hint-copy-status').textContent = 'Clipboard access blocked. The hint is selected for manual copying.';
+    $('hint').focus({ preventScroll: true });
+  }
+});
 
 $('copy-link').addEventListener('click', async () => {
   try {
