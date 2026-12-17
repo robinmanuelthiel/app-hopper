@@ -54,7 +54,7 @@ export const TEMPLATES = [
     schemes: ['ms-outlook:'],
     fields: {
       'app-name': { enabled: true, placeholder: 'Outlook', help: 'Outlook is recognized automatically.' },
-      'app-url': { enabled: true, placeholder: 'ms-outlook://emails/message/open?restID=EXAMPLE_MESSAGE_ID', help: 'Use a known-working Outlook message deep link.', warning: 'Opening a specific email depends on the device and Outlook account.' },
+      'app-url': { enabled: true, placeholder: 'ms-outlook://emails/message/open?restID=EXAMPLE_MESSAGE_ID', help: 'Use a known-working Outlook message deep link.' },
       'web-url': { enabled: true, placeholder: 'https://outlook.office.com/mail/deeplink/read/EXAMPLE_MESSAGE_ID', help: 'Paste the email’s actual Outlook web link; do not guess or convert message IDs.' },
       hint: { enabled: true, placeholder: 'Example email · open with the right Outlook account', help: 'A subject or account hint helps if the message cannot be opened on this device.' },
     },

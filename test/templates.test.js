@@ -63,16 +63,16 @@ test('field help and optional warnings describe each field without repeating its
   }
 });
 
-test('app caveats belong to their affected field, separately from its instructions', () => {
+test('Obsidian keeps its field warning while Outlook keeps caveats in agent guidance', () => {
   const obsidian = getTemplate('obsidian').fields;
   assert.match(obsidian['web-url'].warning, /local Obsidian notes have no web view/i);
   assert.match(obsidian['web-url'].warning, /never publishes your notes/);
   assert.doesNotMatch(obsidian['web-url'].warning, /hidden/i);
   const outlook = getTemplate('outlook').fields;
   assert.match(outlook['app-url'].help, /known-working Outlook message deep link/);
-  assert.match(outlook['app-url'].warning, /device and Outlook account/);
+  assert.equal(Object.hasOwn(outlook['app-url'], 'warning'), false);
   assert.doesNotMatch(outlook['app-url'].help, /device|account/);
-  assert.doesNotMatch(outlook['app-url'].warning, /known-working/);
+  assert.match(getTemplate('outlook').guidance.join(' '), /Exact-message opening is platform\/account dependent/);
 });
 
 test('specialized templates reject the wrong app without restricting web-only Outlook links', () => {
