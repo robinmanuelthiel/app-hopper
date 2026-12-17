@@ -87,8 +87,8 @@ test('the agent use case has a short summary and a closed Why disclosure beside 
   assert.ok(actions);
   assert.match(actions, /class="button outline teach-link" href="\.\/teach\/"/);
   assert.match(actions, /<details id="agent-why" class="agent-why">\s*<summary>Why\?<\/summary>/);
-  assert.match(actions, /Teach your agent to send one App Hopper link/);
-  assert.match(actions, /same email in Outlook on your computer or in the browser on your iPad/);
+  assert.match(actions, /With one App Hopper link/);
+  assert.match(actions, /Outlook on your work computer.*computer without Outlook.*same email/);
   assert.match(actions, /<button\b[^>]*type="button"[^>]*aria-label="Close explanation"/);
   assert.doesNotMatch(actions, /Show me how/);
 });
@@ -209,7 +209,7 @@ test('Teach explains the agent use case directly below its title without typogra
   const source = await html('teach/index.html');
   const introduction = source.match(/<h1 id="teach-title">[^<]*<em>agent\.<\/em><\/h1>\s*<p class="lead">([^<]+)<\/p>/)?.[1];
   assert.ok(introduction, 'The rationale should be visible directly below the title');
-  for (const point of ['Outlook', 'computer', 'iPad', 'one App Hopper link', 'Open in Web', 'same email']) assert.ok(introduction.includes(point));
+  for (const point of ['Outlook', 'work computer', 'computer without Outlook', 'one App Hopper link', 'Open in Web', 'same email']) assert.ok(introduction.includes(point));
   assert.match(source, /Whenever you mention an email, task, file, or other item I can open/);
   assert.match(source, /does not detect installed apps or redirect to the web automatically/);
   assert.doesNotMatch(source, /[\u2010-\u2015\u2212\ufe58\ufe63\uff0d]/u);

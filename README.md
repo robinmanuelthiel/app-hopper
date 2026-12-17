@@ -2,7 +2,7 @@
 
 **One link. To the app or the web.**
 
-Have Outlook on your computer but not on your iPad? You or your agent can combine the app and web links for the same email into one HTTPS link. App Hopper tries the app first. If it doesn’t open, choose **Open in Web** to read the message in your browser. The web option appears only when a web link is included.
+Have Outlook on one computer but not another? You or your agent can combine the app and web links for the same email into one HTTPS link. App Hopper tries the app first. If it doesn’t open, choose **Open in Web** to read the message in your browser. The web option appears only when a web link is included.
 
 **[Open App Hopper](https://hopinto.app/)**
 
