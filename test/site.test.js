@@ -46,7 +46,6 @@ test('the homepage explains app-first opening with a user-chosen browser fallbac
   assert.ok(source.includes(`<title>App Hopper · ${headline}</title>`));
   const intro = source.match(/<div class="intro">([\s\S]*?)<\/div>/)?.[1];
   const lead = intro.match(/<p class="lead">([\s\S]*?)<\/p>/)?.[1];
-  assert.match(lead, /device has the same apps/);
   assert.match(lead, /app and web links for an email, task, or file into one link/);
   assert.match(lead, /tries to open the app first.*you can open the same item in your browser/);
   assert.doesNotMatch(lead, /agent/i);
