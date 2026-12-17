@@ -1,5 +1,7 @@
 # App Hopper 🦗
 
+<img src="docs/readme-banner.svg" alt="The App Hopper grasshopper leaps across a dotted trail" width="100%">
+
 **One link. To the app or the web.**
 
 Have Outlook on one computer but not another? You or your agent can combine the app and web links for the same email into one HTTPS link. App Hopper tries the app first. If it doesn’t open, choose **Open in Web** to read the message in your browser. The web option appears only when a web link is included.
