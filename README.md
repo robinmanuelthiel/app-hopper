@@ -1,4 +1,4 @@
-<img src="docs/readme-banner.svg" alt="App Hopper" width="100%" height="80">
+<p align="center"><img src="site/assets/grasshopper.svg" alt="App Hopper logo" width="72"></p>
 
 # App Hopper 🦗
 
