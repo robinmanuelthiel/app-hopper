@@ -6,6 +6,7 @@ const generator = $('generator');
 const launcher = $('launcher');
 const form = $('link-form');
 const generatorCard = document.querySelector('.generator-card');
+const agentWhy = $('agent-why');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const drafts = new Map();
 let selectedTemplate = 'generic';
@@ -89,6 +90,7 @@ $('use-example').addEventListener('click', () => {
 });
 
 function reset() {
+  agentWhy.open = false;
   document.body.classList.remove('launch-mode');
   if ($('link-details').open) $('link-details').close();
   $('hint-title').textContent = 'A helpful hint';
@@ -182,6 +184,16 @@ form.addEventListener('submit', event => {
 
 form.addEventListener('input', event => {
   if (event.target !== $('template')) resizeCard(clearResult);
+});
+
+document.addEventListener('click', event => {
+  if (agentWhy.open && !agentWhy.contains(event.target)) agentWhy.open = false;
+});
+agentWhy.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || !agentWhy.open) return;
+  event.preventDefault();
+  agentWhy.open = false;
+  agentWhy.querySelector('summary').focus();
 });
 
 $('show-details').addEventListener('click', () => $('link-details').showModal());

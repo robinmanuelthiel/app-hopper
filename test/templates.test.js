@@ -86,14 +86,18 @@ test('field help and optional warnings describe each field without repeating its
   }
 });
 
-test('existing app-specific caveats remain near their fields and in agent guidance', () => {
+test('form warnings are reserved for unavailable fields and compatibility stays in agent guidance', () => {
   const obsidian = getTemplate('obsidian').fields;
   assert.match(obsidian['web-url'].warning, /local Obsidian notes have no web view/i);
   assert.match(obsidian['web-url'].warning, /never publishes your notes/);
   assert.doesNotMatch(obsidian['web-url'].warning, /hidden/i);
   const outlook = getTemplate('outlook').fields;
   assert.match(outlook['app-url'].help, /email in Outlook/);
-  assert.match(outlook['app-url'].warning, /platform and account/);
+  assert.equal(outlook['app-url'].warning, undefined);
+  const warnings = TEMPLATES.flatMap(template => Object.entries(template.fields)
+    .filter(([, field]) => field.warning)
+    .map(([key]) => `${template.id}:${key}`));
+  assert.deepEqual(warnings, ['obsidian:web-url']);
   assert.doesNotMatch(outlook['app-url'].help, /device|account/);
   assert.match(getTemplate('outlook').guidance.join(' '), /Exact-message opening is platform\/account dependent/);
 });

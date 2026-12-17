@@ -17,8 +17,8 @@ function officeTemplate(id, name, scheme, kind, extension) {
   return appTemplate({
     id, name, schemes: [scheme],
     description: `Open a ${name} ${kind} for viewing from a direct HTTPS file URL.`,
-    app: { placeholder: `${scheme}ofv|u|${file}`, help: `View-only Office URI containing the direct ${kind} URL.`, warning: 'Needs a canonical/direct file URL, not a share or viewer redirect, plus the installed app, account, and storage access. View mode is not a sandbox.' },
-    web: { placeholder: file, help: 'Known same-item webUrl, or the direct HTTPS file URL.', warning: 'A direct file fallback may download instead of opening an editor. Use an existing Office Online webUrl when known; never invent one.' },
+    app: { placeholder: `${scheme}ofv|u|${file}`, help: `View-only Office URI containing the direct ${kind} URL.` },
+    web: { placeholder: file, help: 'Known same-item webUrl, or the direct HTTPS file URL.' },
     hint: { placeholder: `Example ${kind}.${extension}`, help: 'File name or storage context.' },
     patterns: { 'app-url': `${scheme}ofv|u|{direct-https-${kind}-url}`, 'web-url': '{known-same-item-https-webUrl-or-direct-file-url}', hint: '{file-context}' },
     guidance: [
@@ -92,7 +92,7 @@ export const TEMPLATES = [
     schemes: ['ms-outlook:'],
     fields: {
       'app-name': { enabled: true, defaultValue: 'Outlook', placeholder: 'Outlook', help: 'Name shown when opening the app.' },
-      'app-url': { enabled: true, placeholder: 'ms-outlook://emails/message/open?restID=EXAMPLE_MESSAGE_ID', help: 'Link to the email in Outlook.', warning: 'Exact email opening depends on the platform and account. Use a working link for the recipient.' },
+      'app-url': { enabled: true, placeholder: 'ms-outlook://emails/message/open?restID=EXAMPLE_MESSAGE_ID', help: 'Link to the email in Outlook.' },
       'web-url': { enabled: true, placeholder: 'https://outlook.office.com/mail/deeplink/read/EXAMPLE_MESSAGE_ID', help: 'The email’s existing web link.' },
       hint: { enabled: true, placeholder: 'Example email · open with the right Outlook account', help: 'Email subject or account.' },
     },
@@ -111,7 +111,7 @@ export const TEMPLATES = [
   appTemplate({
     id: 'notion', name: 'Notion', schemes: ['notion:'],
     description: 'Open a copied workspace page in Notion, with the same page on the web.',
-    app: { placeholder: 'notion://app.notion.com/p/00000000000040008000000000000000', help: 'Copied workspace page URL with the notion scheme.', warning: 'Needs the installed app and the right account. Published sites, Mail, and Calendar are not supported.' },
+    app: { placeholder: 'notion://app.notion.com/p/00000000000040008000000000000000', help: 'Copied workspace page URL with the notion scheme.' },
     web: { placeholder: 'https://app.notion.com/p/00000000000040008000000000000000', help: 'The same copied workspace page with HTTPS.' },
     hint: { placeholder: 'Example workspace page', help: 'Page title or workspace context.' },
     patterns: { 'app-url': 'notion://app.notion.com/p/{page-id}{original-query-and-fragment}', 'web-url': 'https://app.notion.com/p/{same-page-id}{original-query-and-fragment}', hint: '{page-or-workspace-context}' },
@@ -131,7 +131,7 @@ export const TEMPLATES = [
   appTemplate({
     id: 'todoist', name: 'Todoist', schemes: ['todoist:'],
     description: 'Open an existing Todoist task using its current task ID.',
-    app: { placeholder: 'todoist://task?id=EXAMPLE_TASK_ID', help: 'Task link using the current opaque task ID.', warning: 'Use the current ID as a string. Native support requires desktop 9.2.0+ or a supported Android/iOS app.' },
+    app: { placeholder: 'todoist://task?id=EXAMPLE_TASK_ID', help: 'Task link using the current opaque task ID.' },
     web: { placeholder: 'https://app.todoist.com/app/task/EXAMPLE_TASK_ID', help: 'The same task in Todoist on the web.' },
     hint: { placeholder: 'Example task', help: 'Task title or project context.' },
     patterns: { 'app-url': 'todoist://task?id={url-encoded-current-task-id}', 'web-url': 'https://app.todoist.com/app/task/{same-current-task-id}', hint: '{task-context}' },
@@ -150,8 +150,8 @@ export const TEMPLATES = [
   appTemplate({
     id: 'spotify', name: 'Spotify', schemes: ['spotify:'],
     description: 'Open a track, album, artist, playlist, show, or episode in Spotify.',
-    app: { placeholder: 'spotify:track:0000000000000000000000', help: 'Content URI, with colons and no double slash.', warning: 'Opening content does not guarantee playback. Availability depends on the app, account, and region.' },
-    web: { placeholder: 'https://open.spotify.com/track/0000000000000000000000', help: 'The same content type and ID on Spotify.', warning: 'Spotify HTTPS links may also hand off to the app instead of staying in a browser.' },
+    app: { placeholder: 'spotify:track:0000000000000000000000', help: 'Content URI, with colons and no double slash.' },
+    web: { placeholder: 'https://open.spotify.com/track/0000000000000000000000', help: 'The same content type and ID on Spotify.' },
     hint: { placeholder: 'Example track', help: 'Content title or other listening context.' },
     patterns: { 'app-url': 'spotify:{track|album|artist|playlist|show|episode}:{case-sensitive-base62-id}', 'web-url': 'https://open.spotify.com/{same-type}/{same-id}', hint: '{content-context}' },
     guidance: [
@@ -170,7 +170,7 @@ export const TEMPLATES = [
   appTemplate({
     id: 'figma', name: 'Figma', schemes: ['figma:'],
     description: 'Open an individual Figma file, with its existing web link as a fallback.',
-    app: { placeholder: 'figma://file/EXAMPLEFigmaFileKey1234?node-id=1-2', help: 'File key and copied node-id, if present.', warning: 'Desktop integration evidence covers macOS/Windows, not a formal vendor URI contract or a mobile/Linux guarantee.' },
+    app: { placeholder: 'figma://file/EXAMPLEFigmaFileKey1234?node-id=1-2', help: 'File key and copied node-id, if present.' },
     web: { placeholder: 'https://www.figma.com/design/EXAMPLEFigmaFileKey1234/Example?node-id=1-2', help: 'Actual design or legacy file URL for the same key.' },
     hint: { placeholder: 'Example design file', help: 'File name or node context.' },
     patterns: { 'app-url': 'figma://file/{file-key}?node-id={url-encoded-existing-node-id}', 'web-url': '{actual-https-figma.com-or-www.figma.com-design-or-file-url-for-same-key}', hint: '{file-or-node-context}' },
@@ -190,7 +190,7 @@ export const TEMPLATES = [
   appTemplate({
     id: 'miro', name: 'Miro', schemes: ['miroapp:'],
     description: 'Open a copied Miro board link in the desktop app.',
-    app: { placeholder: 'miroapp://miro.com/app/board/EXAMPLE_BOARD_ID/', help: 'Actual board URL with only its scheme changed.', warning: 'Community-documented macOS/Windows desktop handoff needs a registered user. No mobile/Linux or exact-focus guarantee.' },
+    app: { placeholder: 'miroapp://miro.com/app/board/EXAMPLE_BOARD_ID/', help: 'Actual board URL with only its scheme changed.' },
     web: { placeholder: 'https://miro.com/app/board/EXAMPLE_BOARD_ID/', help: 'Original board URL, including its query and escapes.' },
     hint: { placeholder: 'Example board', help: 'Board name or workspace context.' },
     patterns: { 'app-url': 'miroapp://miro.com/app/board/{board-id}/{original-query-and-fragment}', 'web-url': 'https://miro.com/app/board/{same-board-id}/{original-query-and-fragment}', hint: '{board-context}' },
@@ -214,8 +214,8 @@ export const TEMPLATES = [
   appTemplate({
     id: 'teams', name: 'Microsoft Teams', schemes: ['msteams:'],
     description: 'Open a copied Teams channel, message, or existing chat, without creating an action.',
-    app: { placeholder: 'msteams://teams.microsoft.com/l/channel/{channel-id}/{name}?groupId={group-id}&tenantId={tenant-id}', help: 'Teams Copy Link with only HTTPS changed to msteams.', warning: 'Desktop handoff needs the right account and tenant. Address-bar URLs, new chats, calls, and scheduling are not supported.' },
-    web: { placeholder: 'https://teams.microsoft.com/l/channel/{channel-id}/{name}?groupId={group-id}&tenantId={tenant-id}', help: 'The same original Teams Copy Link.', warning: 'The HTTPS destination may show an app-choice page rather than a browser-only view.' },
+    app: { placeholder: 'msteams://teams.microsoft.com/l/channel/{channel-id}/{name}?groupId={group-id}&tenantId={tenant-id}', help: 'Teams Copy Link with only HTTPS changed to msteams.' },
+    web: { placeholder: 'https://teams.microsoft.com/l/channel/{channel-id}/{name}?groupId={group-id}&tenantId={tenant-id}', help: 'The same original Teams Copy Link.' },
     hint: { placeholder: 'Example channel · example tenant', help: 'Channel, message, chat, or tenant context.' },
     patterns: { 'app-url': 'msteams://teams.microsoft.com/l/channel/{encoded-channel-id}/{encoded-name}?groupId={group-guid}&tenantId={tenant-guid}', 'web-url': 'https://teams.microsoft.com/l/channel/{same-encoded-channel-id}/{same-encoded-name}?groupId={same-group-guid}&tenantId={same-tenant-guid}', hint: '{channel-message-or-existing-chat-context}' },
     guidance: [
@@ -233,8 +233,8 @@ export const TEMPLATES = [
   appTemplate({
     id: 'vscode', name: 'VS Code', schemes: ['vscode:', 'vscode-insiders:'],
     description: 'Open an absolute local file path in VS Code, with a line and column when known.',
-    app: { placeholder: 'vscode://file/c:/Example/project/README.md:12:1', help: 'Absolute local file path, then positive line and column.', warning: 'The path must exist on the recipient’s computer. Opening files or workspaces may activate tools; retain Workspace Trust.' },
-    web: { placeholder: 'A separately verified HTTPS view of this resource', help: 'Verified web view of the same resource and version.', warning: 'Local files have no universal web equivalent. Leave this empty unless a real same-resource URL is known; vscode.dev/redirect is only a desktop launcher.' },
+    app: { placeholder: 'vscode://file/c:/Example/project/README.md:12:1', help: 'Absolute local file path, then positive line and column.' },
+    web: { placeholder: 'A separately verified HTTPS view of this resource', help: 'Verified web view of the same resource and version.' },
     hint: { placeholder: 'c:/Example/project/README.md · line 12', help: 'File path and location context.' },
     patterns: { 'app-url': 'vscode://file/{absolute-file-path}:{positive-line}:{positive-column}', 'web-url': '{separately-verified-https-same-resource-and-version-or-omit}', hint: '{local-path-and-location-context}' },
     guidance: [
@@ -252,8 +252,8 @@ export const TEMPLATES = [
   appTemplate({
     id: 'zoom', name: 'Zoom', schemes: ['zoommtg:'],
     description: 'Try a legacy desktop meeting-join URI, keeping the actual HTTPS invitation available.',
-    app: { placeholder: 'zoommtg://zoom.us/join?action=join&confno=00000000000', help: 'Existing authorized desktop join URI or meeting ID.', warning: 'Legacy, unsupported integration: best-effort desktop only. Omit passcodes by default and use the app prompt.' },
-    web: { placeholder: 'https://zoom.us/j/00000000000', help: 'Original HTTPS invitation for the same meeting.', warning: 'Keep the original host and query. Do not convert an opaque invite pwd token into a native passcode. Web join depends on host policy.' },
+    app: { placeholder: 'zoommtg://zoom.us/join?action=join&confno=00000000000', help: 'Existing authorized desktop join URI or meeting ID.' },
+    web: { placeholder: 'https://zoom.us/j/00000000000', help: 'Original HTTPS invitation for the same meeting.' },
     hint: { placeholder: 'Fictional demo meeting', help: 'Meeting title or other non-secret context.' },
     patterns: { 'app-url': 'zoommtg://zoom.us/join?action=join&confno={numeric-meeting-id}', 'web-url': 'https://{actual-zoom-host}/j/{same-meeting-id}{original-query}', hint: '{non-secret-meeting-context}' },
     guidance: [
@@ -275,8 +275,8 @@ export const TEMPLATES = [
   appTemplate({
     id: 'apple-maps', name: 'Apple Maps', schemes: ['maps:'],
     description: 'Show a coordinate pin, not directions or navigation actions.',
-    app: { placeholder: 'maps://?ll=0,0&q=Fictional%20Demo%20Pin', help: 'Hostless maps URI with latitude, longitude, and label.', warning: 'Requires an installed Apple Maps handler. Native syntax is source-evidenced, not a universal Android/Windows contract.' },
-    web: { placeholder: 'https://maps.apple.com/place?coordinate=0,0&name=Fictional%20Demo%20Pin', help: 'Apple Maps place URL with the same coordinates and label.', warning: 'The official modern HTTPS format targets iOS 18.4+, macOS 15.4+, and watchOS 11.4+. It may hand off to Maps.' },
+    app: { placeholder: 'maps://?ll=0,0&q=Fictional%20Demo%20Pin', help: 'Hostless maps URI with latitude, longitude, and label.' },
+    web: { placeholder: 'https://maps.apple.com/place?coordinate=0,0&name=Fictional%20Demo%20Pin', help: 'Apple Maps place URL with the same coordinates and label.' },
     hint: { placeholder: 'Fictional Demo Pin · 0, 0', help: 'Pin label or coordinate context.' },
     patterns: { 'app-url': 'maps://?ll={latitude},{longitude}&q={url-encoded-label}', 'web-url': 'https://maps.apple.com/place?coordinate={same-latitude},{same-longitude}&name={same-url-encoded-label}', hint: '{pin-context}' },
     guidance: [

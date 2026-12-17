@@ -114,7 +114,8 @@ test('Zoom preserves the original invitation host/query without translating its 
   const input = { ...getTemplate('zoom').example, 'web-url': 'https://example.zoom.us/j/00000000000?pwd=FICTIONAL_OPAQUE_TOKEN&omn=00000' };
   roundTrip(templateInput('zoom', input));
   assert.equal(new URL(input['app-url']).searchParams.has('pwd'), false);
-  assert.match(getTemplate('zoom').fields['app-url'].warning, /legacy, unsupported/i);
+  assert.equal(getTemplate('zoom').fields['app-url'].warning, undefined);
+  assert.match(getTemplate('zoom').guidance.join(' '), /legacy and best-effort/i);
   assert.match(getTemplate('zoom').guidance.join(' '), /Never translate an opaque HTTPS invite pwd token/);
 });
 

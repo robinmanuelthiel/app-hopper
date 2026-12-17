@@ -42,11 +42,24 @@ test('the homepage explains app-first opening with a user-chosen browser fallbac
   const headline = source.match(/<h1 id="generator-title">([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]+>/g, '');
   assert.equal(headline, 'One link into your app or the web.');
   const intro = source.match(/<div class="intro">([\s\S]*?)<\/div>/)?.[1];
-  assert.match(intro, /AI agent send notes, tasks, and files/);
-  assert.match(intro, /tries the app automatically and offers a manual web fallback when provided/);
+  const lead = intro.match(/<p class="lead">([\s\S]*?)<\/p>/)?.[1];
+  assert.match(lead, /app link and its web fallback in one shareable link/);
+  assert.match(lead, /tries the app first and offers a browser option when you need it/);
+  assert.doesNotMatch(lead, /agent/i);
   assert.match(intro, /href="\.\/teach\/"/);
   assert.ok(intro.indexOf('class="privacy-note"') > intro.indexOf('class="lead"'), 'Privacy notes should follow the introduction');
   assert.doesNotMatch(intro, /automatically redirect|fully private/i);
+});
+
+test('the agent use case is tucked into a closed Why disclosure beside the Teach link', async () => {
+  const source = await html('index.html');
+  const actions = source.match(/<div class="agent-actions">([\s\S]*?)<\/details>/)?.[1];
+  assert.ok(actions);
+  assert.match(actions, /class="button outline teach-link" href="\.\/teach\/"/);
+  assert.match(actions, /<details id="agent-why" class="agent-why">\s*<summary>Why\?<\/summary>/);
+  assert.match(actions, /Teach it to use App Hopper so those links open in the right app/);
+  assert.match(actions, /browser fallback when available/);
+  assert.match(actions, /href="\.\/teach\/">Show me how/);
 });
 
 test('local navigation and assets resolve within a project-base deployment', async () => {

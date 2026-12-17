@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="Let your AI agent send notes, tasks, and files as links into native apps, with an optional manual web fallback. No sign-up. No tracking.">
+  <meta name="description" content="Put your app link and its web fallback in one shareable link. App Hopper tries the app first and offers a browser option when you need it. No sign-up. No tracking.">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="color-scheme" content="light">
@@ -28,9 +28,18 @@
     <section id="generator" aria-labelledby="generator-title" hidden>
       <div class="intro">
         <h1 id="generator-title">One link into your <em>app</em> or the <em>web</em>.</h1>
-        <p class="lead">Let your AI agent send notes, tasks, and files as links into their native apps. App Hopper tries the app automatically and offers a manual web fallback when provided.</p>
+        <p class="lead">Put your app link and its web fallback in one shareable link. App Hopper tries the app first and offers a browser option when you need it.</p>
         <ul class="privacy-note" role="list" aria-label="Privacy features"><li>No sign-up</li><li>No tracking</li><li>No stored links</li></ul>
-        <a class="button outline teach-link" href="./teach/">Teach your agent <span aria-hidden="true">↗</span></a>
+        <div class="agent-actions">
+          <a class="button outline teach-link" href="./teach/">Teach your agent <span aria-hidden="true">↗</span></a>
+          <details id="agent-why" class="agent-why">
+            <summary>Why?</summary>
+            <div class="agent-why-note">
+              <p>Your agent sends you links all the time. Teach it to use App Hopper so those links open in the right app, with a browser fallback when available.</p>
+              <a href="./teach/">Show me how <span aria-hidden="true">→</span></a>
+            </div>
+          </details>
+        </div>
       </div>
       <div class="card generator-card">
         <div class="card-heading"><h2>Make your next hop</h2></div>
