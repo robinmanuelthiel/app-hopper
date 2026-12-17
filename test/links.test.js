@@ -86,7 +86,7 @@ test('supported app schemes map to a human-readable name', () => {
     ['ms-outlook://emails/message/open?restID=example', 'Outlook'],
     ['message://%3Cexample%40example.com%3E', 'Apple Mail'],
     ['mailto:hello@example.com', 'Email'],
-    ['notion://www.notion.so/example', 'Notion'],
+    ['notion://www.notion.so/Example-00000000000040008000000000000000', 'Notion'],
     ['applenotes://showNote?identifier=example', 'Apple Notes'],
   ];
   for (const [url, name] of examples) {

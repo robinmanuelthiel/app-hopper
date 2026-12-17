@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="Teach your agent to build App Hopper links. Install the Claude Code plugin, sync with Skillshare, or download the portable agent skill.">
+  <meta name="description" content="Teach your AI agent to send links that open notes, tasks, and files in their native apps, with an optional manual web fallback.">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="color-scheme" content="light">
@@ -22,10 +22,11 @@
     <section class="teach-section" aria-labelledby="teach-title">
       <p class="eyebrow">SMALL SKILL. USEFUL HOPS.</p>
       <h1 id="teach-title">Teach your <em>agent.</em></h1>
-      <p class="lead">Let your assistant create app links for you. One portable skill explains the URL format and every template—no code execution, API keys, mailbox access, or backend.</p>
+      <p class="lead">Teach your AI agent to send you links that open notes, tasks, and files in the corresponding native apps, with an optional web fallback.</p>
       <div class="card">
         <h2>Try asking</h2>
-        <p>After installing, ask: “Use App Hopper to make a link to the Projects/Ideas.md note in my Demo Obsidian vault. Include the note path as a hint.” Supply real destinations when you want real links.</p>
+        <p>App Hopper makes a best-effort automatic app-opening attempt and keeps a manual web button when a fallback is supplied. It does not detect installed apps or redirect to the web automatically. The skill needs no code execution, API keys, mailbox access, or backend.</p>
+        <p>After installing, ask: “When you send me supported notes, tasks, or files, use App Hopper links that open in their apps. Use only verified native destinations and include a web fallback when available.” You can also ask for one link at a time. Supply real destinations when you want real links.</p>
         <p>Agents construct the URL as text, with <code>app-url</code>, <code>web-url</code>, <code>hint</code>, and optional <code>app-name</code> after <code>#</code>. No script execution is needed. At least one destination or hint is required; templates are not extra URL parameters.</p>
       </div>
       <div class="card">
@@ -56,13 +57,13 @@ skillshare plugin update app-hopper -g</code></pre><p>Choose either native Claud
       <div class="card">
         <h2>Claude web/desktop &amp; other agents</h2>
         <p>For Claude’s skill upload interface, download the ZIP below and upload it as a custom skill in <a href="https://claude.ai/customize/skills" rel="noopener noreferrer">Customize → Skills</a> (or Plugins &amp; skills, depending on your interface). Enable it afterward. Availability depends on your account and organization policy.</p>
-        <p>A ZIP upload is a snapshot: re-upload to update it. For another Agent Skills-compatible tool, place the <code>app-hopper/</code> folder containing <code>SKILL.md</code> in that tool’s skill directory. A repository URL alone does not enable automatic updates in every client.</p>
+        <p>A ZIP upload is a snapshot: re-upload to update it. For another Agent Skills-compatible tool, place the <code>app-hopper/</code> folder containing <code>SKILL.md</code> and <code>references/</code> in that tool’s skill directory. A repository URL alone does not enable automatic updates in every client.</p>
         <div class="teach-actions"><a class="button primary" href="../agent/app-hopper-skill.zip" download>Download skill ZIP</a><a class="button secondary" href="../agent/SKILL.md" download="SKILL.md">Download SKILL.md</a></div>
         <p><a href="https://support.claude.com/en/articles/12512180-using-skills-in-claude" rel="noopener noreferrer">Claude custom skill instructions ↗</a></p>
       </div>
       <div class="card">
         <div class="card-heading"><h2>The complete skill</h2><button class="button secondary" id="copy-skill" type="button" disabled>Copy skill</button></div>
-        <p>Read before installing. This is the same file shipped in the plugin and ZIP, including Generic, Obsidian, and Outlook examples. It has no hooks, executables, or MCP servers.</p>
+        <p>Read before installing. This is the same file shipped in the plugin and ZIP, including every app template and fictional examples. It has no hooks, executables, or MCP servers.</p>
         <p id="skill-status" class="field-help" role="status"></p>
         <pre class="skill-source" id="skill-source" tabindex="0" aria-label="Complete agent skill"><code id="skill-content">Enable JavaScript to view the skill here, or download SKILL.md above.</code></pre>
       </div>

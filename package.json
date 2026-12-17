@@ -1,8 +1,8 @@
 {
   "name": "app-hopper",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
-  "description": "One link. Into your app. A static, privacy-first deep-link bridge.",
+  "description": "One link into your app or the web. Native-app links for you and your AI agent.",
   "type": "module",
   "scripts": {
     "test": "node --test",

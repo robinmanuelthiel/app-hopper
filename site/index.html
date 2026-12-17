@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="Put your app link and its web fallback in one shareable link. App Hopper tries the app first and offers a browser option. No sign-up. No tracking.">
+  <meta name="description" content="Let your AI agent send notes, tasks, and files as links into native apps, with an optional manual web fallback. No sign-up. No tracking.">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="color-scheme" content="light">
@@ -28,7 +28,7 @@
     <section id="generator" aria-labelledby="generator-title" hidden>
       <div class="intro">
         <h1 id="generator-title">One link into your <em>app</em> or the <em>web</em>.</h1>
-        <p class="lead">Put your app link and its web fallback in one shareable link. App Hopper tries the app first and offers a browser option when you need it.</p>
+        <p class="lead">Let your AI agent send notes, tasks, and files as links into their native apps. App Hopper tries the app automatically and offers a manual web fallback when provided.</p>
         <ul class="privacy-note" role="list" aria-label="Privacy features"><li>No sign-up</li><li>No tracking</li><li>No stored links</li></ul>
         <a class="button outline teach-link" href="./teach/">Teach your agent <span aria-hidden="true">↗</span></a>
       </div>
@@ -37,7 +37,8 @@
         <form id="link-form" novalidate autocomplete="off">
           <div class="field template-picker">
             <label for="template">App template</label>
-            <div class="select-wrap"><select id="template"></select></div>
+            <div class="select-wrap"><select id="template" aria-describedby="template-description"></select></div>
+            <p id="template-description" class="field-description template-description"></p>
             <button id="use-example" class="text-link" type="button">Fill example</button>
           </div>
           <div class="field">

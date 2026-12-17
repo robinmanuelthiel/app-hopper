@@ -56,6 +56,7 @@ function showTemplate() {
   const template = getTemplate(selectedTemplate);
   const values = templateValues(template.id, drafts.get(template.id));
   $('template').value = template.id;
+  $('template-description').textContent = template.description;
   for (const [key, field] of Object.entries(template.fields)) {
     const input = $(key === 'hint' ? 'hint-input' : key);
     input.disabled = !field.enabled;
@@ -131,7 +132,7 @@ function render() {
   $('launch-title').textContent = link['app-url'] ? `Opening ${appName(link['app-url'], link['app-name'])}…` : 'Your next hop.';
   $('launch-title').title = $('launch-title').textContent;
   $('launch-description').textContent = link['app-url']
-    ? 'No app opened? Tap below, or try your usual browser.'
+    ? link['web-url'] ? 'No app opened? Tap below, or choose Open in Web.' : 'No app opened? Tap Open in App to try again.'
     : link['web-url'] ? 'Your browser destination is ready when you are.' : 'A little context to help you find your way.';
 
   if (link['app-url']) {

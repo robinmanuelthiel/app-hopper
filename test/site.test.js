@@ -42,7 +42,8 @@ test('the homepage explains app-first opening with a user-chosen browser fallbac
   const headline = source.match(/<h1 id="generator-title">([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]+>/g, '');
   assert.equal(headline, 'One link into your app or the web.');
   const intro = source.match(/<div class="intro">([\s\S]*?)<\/div>/)?.[1];
-  assert.match(intro, /tries the app first and offers a browser option when you need it/);
+  assert.match(intro, /AI agent send notes, tasks, and files/);
+  assert.match(intro, /tries the app automatically and offers a manual web fallback when provided/);
   assert.match(intro, /href="\.\/teach\/"/);
   assert.ok(intro.indexOf('class="privacy-note"') > intro.indexOf('class="lead"'), 'Privacy notes should follow the introduction');
   assert.doesNotMatch(intro, /automatically redirect|fully private/i);
@@ -101,4 +102,18 @@ test('each generator field orders its label, help, input, optional marker and wa
     assert.doesNotMatch(field.match(/<label[^>]*>(.*?)<\/label>/)[1], /optional/i);
   }
   assert.doesNotMatch(source, /template-notice/);
+});
+
+
+test('Teach explains the agent use case directly below its title without typographic thought dashes', async () => {
+  const source = await html('teach/index.html');
+  assert.match(source, /<h1 id="teach-title">[^<]*<em>agent\.<\/em><\/h1>\s*<p class="lead">Teach your AI agent to send you links that open notes, tasks, and files in the corresponding native apps, with an optional web fallback\.<\/p>/);
+  assert.match(source, /best-effort automatic app-opening attempt/);
+  assert.match(source, /does not detect installed apps or redirect to the web automatically/);
+  assert.doesNotMatch(source, /[\u2010-\u2015\u2212\ufe58\ufe63\uff0d]/u);
+  const skill = await readFile(new URL('agent/SKILL.md', site), 'utf8');
+  assert.doesNotMatch(skill, /[\u2010-\u2015\u2212\ufe58\ufe63\uff0d]/u);
+  assert.match(skill, /When sending the user a supported app resource, use an App Hopper link/);
+  assert.match(skill, /Do not fabricate an unknown native URL/);
+  assert.match(skill, /No code, script, or tool execution is needed/);
 });

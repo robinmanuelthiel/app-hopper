@@ -16,8 +16,8 @@ test('Generic is the default and accepts a custom native scheme', () => {
 
 test('specialized form names default only when no draft value exists', () => {
   assert.equal(templateValues('generic')['app-name'], '');
-  for (const id of ['obsidian', 'outlook']) {
-    const template = getTemplate(id);
+  for (const template of TEMPLATES.filter(item => item.id !== 'generic')) {
+    const id = template.id;
     assert.equal(template.fields['app-name'].enabled, true);
     assert.equal(templateValues(id)['app-name'], template.name);
     assert.throws(() => templateInput(id, templateValues(id)), /Add an app URL, a web URL, or a hint/);
@@ -86,14 +86,14 @@ test('field help and optional warnings describe each field without repeating its
   }
 });
 
-test('Obsidian keeps its field warning while Outlook keeps caveats in agent guidance', () => {
+test('existing app-specific caveats remain near their fields and in agent guidance', () => {
   const obsidian = getTemplate('obsidian').fields;
   assert.match(obsidian['web-url'].warning, /local Obsidian notes have no web view/i);
   assert.match(obsidian['web-url'].warning, /never publishes your notes/);
   assert.doesNotMatch(obsidian['web-url'].warning, /hidden/i);
   const outlook = getTemplate('outlook').fields;
   assert.match(outlook['app-url'].help, /email in Outlook/);
-  assert.equal(Object.hasOwn(outlook['app-url'], 'warning'), false);
+  assert.match(outlook['app-url'].warning, /platform and account/);
   assert.doesNotMatch(outlook['app-url'].help, /device|account/);
   assert.match(getTemplate('outlook').guidance.join(' '), /Exact-message opening is platform\/account dependent/);
 });
