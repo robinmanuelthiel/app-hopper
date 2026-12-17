@@ -5,9 +5,9 @@ description: Use App Hopper when mentioning or sharing emails, notes, tasks, fil
 
 # App Hopper links
 
-When you mention an email, task, note, file, or other supported item, link to it with one App Hopper link. Use a verified native link and include the HTTPS link to the same item whenever available. The user may have the app on one device but not another.
+When you mention an email, task, note, file, or other supported item, link to it with one App Hopper link. Use a verified native link when available, and include the HTTPS link to the same item whenever available. The user may have the app on one computer but not another.
 
-Wrap verified native deep links in clickable HTTPS links for messengers and other surfaces that block custom schemes. Do not fabricate an unknown native URL: use a real web-only link or useful hint instead, or ask for a working destination.
+If you only have a working web URL, make a web-only App Hopper link. Do not fabricate an unknown native URL or guess a web equivalent. If neither URL is available, make a hint-only link if the context is useful on its own. Otherwise, ask for a working destination.
 
 ## Build a link as text
 
@@ -19,7 +19,7 @@ https://hopinto.app/#app-url={encoded-app-url}&web-url={encoded-web-url}&hint={e
 
 - Include only fields that have values. At least one of `app-url`, `web-url`, or `hint` is required; `app-name` alone is not a destination.
 - `app-name` is an optional readable name for the “Opening …” heading, particularly for Generic/custom apps. Without it, known apps use their recognized name; unknown apps use their scheme name. Keep it to 80 characters on one line.
-- Use actual destinations and available context. Never invent email IDs, vault names, file paths, or browser equivalents. With no usable destination or hint, ask for one. Keep hints to 2,000 characters and each URL to 16,384 characters. Do not include secrets.
+- Use actual destinations and available context. Never invent email IDs, vault names, or file paths. Add a `hint` if you have context worth sharing alongside the link, such as a title or a file path. Keep hints to 2,000 characters and each URL to 16,384 characters. Do not include secrets.
 - Choose the matching template below, or Generic. The template ID is not a URL field.
 
 ### Encoding by substitution
@@ -56,8 +56,8 @@ Return a clickable Markdown link with a meaningful label, such as `[Open note](G
 
 ## Behavior and privacy
 
-- An `app-url` triggers a best-effort automatic app-opening attempt. The landing page retains an Open in App retry button and offers Open in Web only when `web-url` exists. It never automatically redirects to the web.
-- A web-only or hint-only link is valid. The browser button is manual. Hints have a copy button; long hints stay in a contained region. Link details & safety sits outside the action card.
+- An `app-url` triggers a best-effort automatic app-opening attempt. The link page retains an Open in App retry button and offers Open in Web only when `web-url` exists. It never automatically redirects to the web.
+- The link page shows a copyable Hint box only when the link includes a non-blank hint.
 - Generated links are not saved by App Hopper. URL fragments are not sent in hosting HTTP requests, but are not encrypted: the full link may be visible to its recipients, messenger, browser history, or extensions.
 - App Hopper does not detect whether an app is installed, read email or notes, grant access, verify a sender, or verify arbitrary app-handler actions. Use trusted destinations. Never publish private content merely to create a fallback.
 - Browser/webview restrictions may require another tap or opening Safari/Chrome. Verify native handoff on the recipient's actual device and the intended item; a browser UI check does not prove an app opened.

@@ -1,6 +1,6 @@
 {
   "name": "app-hopper",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "private": true,
   "description": "One link. To the app or the web. Native-app links for you and your AI agent.",
   "type": "module",

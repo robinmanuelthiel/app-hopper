@@ -139,7 +139,7 @@ Choose one installation route per client to avoid duplicate skills/plugins. Use 
 
 Download the [skill ZIP](https://hopinto.app/agent/app-hopper-skill.zip), then upload it through Claude's custom skills interface and enable it. Depending on the interface, this is **Customize → Skills** or **Plugins & skills**. Consult [Claude's current instructions](https://support.claude.com/en/articles/12512180-using-skills-in-claude); availability depends on account/organization policy. ZIP uploads are snapshots and must be re-uploaded to update.
 
-For other Agent Skills-compatible tools, install the complete `skills/app-hopper/` folder, including `references/`, in the tool's skill directory. Merely pointing any agent at a repository URL cannot guarantee automatic installation or updates. The [Teach your agent page](https://hopinto.app/teach/) displays the full skill and provides copy/download options.
+For other Agent Skills-compatible tools, install the complete `skills/app-hopper/` folder, including `references/`, in the tool's skill directory. Merely pointing any agent at a repository URL cannot guarantee automatic installation or updates. The [Teach your agent page](https://hopinto.app/teach/) builds its preview and downloads from the repository's [canonical skill](skills/app-hopper/SKILL.md). CI checks that they match. The page does not need to fetch the file from GitHub at runtime.
 
 ## Add a template
 

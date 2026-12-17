@@ -26,9 +26,9 @@
       <p class="lead">Your agent mentions an email. With one App Hopper link, you can open it in Outlook on your work computer. On a computer without Outlook, choose “Open in Web” and sign in to read the same email.</p>
       <div class="card">
         <h2>Try asking</h2>
-        <p>“Whenever you mention an email, task, file, or other item I can open, send me one App Hopper link. Use the app link and include the web link to the same item whenever it’s available. Never guess either link.”</p>
+        <p>“Whenever you mention an email, task, file, or other item I can open, send me one App Hopper link. Include the app and web links to the same item when available. If you only know the web link, use it by itself. Never guess either link.”</p>
         <p>App Hopper tries the app first. When the link includes a web address, you can choose <strong>Open in Web</strong>. App Hopper does not detect installed apps or redirect to the web automatically. The skill needs no code execution, API keys, or mailbox access.</p>
-        <p>Agents construct the URL as text, with <code>app-url</code>, <code>web-url</code>, <code>hint</code>, and optional <code>app-name</code> after <code>#</code>. No script execution is needed. At least one destination or hint is required; templates are not extra URL parameters.</p>
+        <p>Agents construct the URL as text, with <code>app-url</code>, <code>web-url</code>, <code>hint</code>, and optional <code>app-name</code> after <code>#</code>. No script execution is needed. At least one URL or hint is required. A hint adds context to the link; omit it if you have nothing to add. Templates are not extra URL parameters.</p>
       </div>
       <div class="card">
         <h2>Claude Code</h2>
@@ -64,7 +64,7 @@ skillshare plugin update app-hopper -g</code></pre><p>Choose either native Claud
       </div>
       <div class="card">
         <div class="card-heading"><h2>The complete skill</h2><button class="button secondary" id="copy-skill" type="button" disabled>Copy skill</button></div>
-        <p>Read before installing. This is the same file shipped in the plugin and ZIP, including every app template and fictional examples. It has no hooks, executables, or MCP servers.</p>
+        <p>Read before installing. This preview and the ZIP are generated from the same <a href="https://github.com/robinmanuelthiel/app-hopper/blob/main/skills/app-hopper/SKILL.md" rel="noopener noreferrer">SKILL.md on GitHub ↗</a> that ships in the plugin. It includes all app templates and fictional examples, with no hooks, executables, or MCP servers.</p>
         <p id="skill-status" class="field-help" role="status"></p>
         <pre class="skill-source" id="skill-source" tabindex="0" aria-label="Complete agent skill"><code id="skill-content">Enable JavaScript to view the skill here, or download SKILL.md above.</code></pre>
       </div>
