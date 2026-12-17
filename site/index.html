@@ -141,7 +141,12 @@
     </section>
 
     <section id="launcher" class="launch-section" aria-labelledby="launch-title" hidden>
-      <div class="hop-mark"><img src="./assets/grasshopper.svg" alt="Grasshopper" width="88" height="88"></div>
+      <button id="launch-hop" class="hop-mark" type="button" aria-label="Make the grasshopper hop">
+        <svg viewBox="0 0 80 80" width="88" height="88" fill="none" aria-hidden="true" focusable="false">
+          <use href="./assets/grasshopper.svg#tile"/>
+          <use class="hopper" href="./assets/grasshopper.svg#hopper"/>
+        </svg>
+      </button>
       <p class="eyebrow">A LITTLE HOP FROM HERE</p>
       <h1 id="launch-title">Your next hop.</h1>
       <p id="launch-description" class="lead"></p>

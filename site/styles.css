@@ -97,7 +97,8 @@ footer { padding: 24px 0; border-top: 1px solid var(--line); color: #53644c; fon
 .privacy-points li::before { content: "✓"; color: #659444; margin-right: 6px; }
 .footer-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .launch-section { max-width: 570px; margin: 12px auto 0; text-align: center; }
-.hop-mark { margin: 0 0 24px; }
+.hop-mark { display: block; margin: 0 auto 24px; padding: 0; border: 0; background: none; cursor: pointer; }
+.hop-mark[aria-disabled="true"] { cursor: default; }
 .launch-section .eyebrow { justify-content: center; margin-bottom: 20px; }
 .launch-section h1 { font-size: clamp(34px, 6vw, 48px); letter-spacing: -2px; overflow-wrap: anywhere; }
 .launch-section .lead { max-width: 460px; margin: 0 auto 28px; font-size: 14px; }
@@ -159,7 +160,7 @@ body.launch-mode { height: 100svh; height: 100dvh; min-height: 0; overflow: hidd
 .launch-mode footer { display: none; }
 .launch-mode .launch-section { display: flex; flex-direction: column; width: 100%; margin: 0; max-height: 100%; min-height: 0; }
 .launch-mode .hop-mark { flex-shrink: 0; margin-bottom: 12px; }
-.launch-mode .hop-mark img { width: clamp(40px, 8dvh, 64px); height: clamp(40px, 8dvh, 64px); }
+.launch-mode .hop-mark svg { display: block; width: clamp(40px, 8dvh, 64px); height: clamp(40px, 8dvh, 64px); }
 .launch-mode .eyebrow { flex-shrink: 0; margin-bottom: 12px; }
 .launch-mode h1 { flex-shrink: 0; font-size: clamp(25px, 5vw, 40px); line-height: 1.25; letter-spacing: -1px; padding: .05em .06em .12em; margin: 0 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .launch-mode .launch-section .lead { flex-shrink: 0; font-size: 12px; line-height: 1.5; margin-bottom: 16px; }

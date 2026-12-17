@@ -251,23 +251,24 @@ $('copy-link').addEventListener('click', async () => {
   }
 });
 
-function hopAway() {
-  const hopper = document.querySelector('.wordmark .hopper');
+function hopAway(mark) {
+  const hopper = mark.querySelector('.hopper');
   if (!hopper) return;
 
   // Move the actual hopper out of the tile so only a fresh page can launch it again.
-  const mark = hopper.ownerSVGElement;
   const flyer = mark.cloneNode(false);
   flyer.append(hopper);
   if (reducedMotion.matches || !flyer.animate) return;
 
-  const { left, top, width } = mark.getBoundingClientRect();
+  const { left, top, width, height } = mark.getBoundingClientRect();
+  flyer.setAttribute('width', width);
+  flyer.setAttribute('height', height);
   const travel = Math.min(360, (window.innerWidth - left - width) * .72);
   const pose = (progress, y, angle) =>
     `translate(${left + travel * progress}px, ${y}px) rotate(${angle}deg)`;
   flyer.classList.add('hopper-flight');
   document.body.append(flyer);
-  hopperFlight = flyer.animate([
+  const flight = flyer.animate([
     { transform: pose(0, top, 0), easing: 'ease-out' },
     { transform: pose(0, top + 4, -5) + ' scale(1.12, .7)', offset: .1, easing: 'ease-in' },
     { transform: pose(.08, top - 20, -25) + ' scale(.95, 1.1)', offset: .17 },
@@ -275,18 +276,26 @@ function hopAway() {
     { transform: pose(.4, -width * 1.5, 15), offset: .4, easing: 'cubic-bezier(.35, 0, .7, .35)' },
     { transform: pose(1, window.innerHeight + width, 375) },
   ], { duration: 1450, fill: 'forwards' });
-  hopperFlight.onfinish = hopperFlight.oncancel = () => {
+  hopperFlight = flight;
+  flight.onfinish = flight.oncancel = () => {
     flyer.remove();
-    hopperFlight = null;
+    if (hopperFlight === flight) hopperFlight = null;
   };
 }
+
+const launchHop = $('launch-hop');
+launchHop.addEventListener('click', () => {
+  if (launchHop.getAttribute('aria-disabled') === 'true') return;
+  hopAway(launchHop.querySelector('svg'));
+  launchHop.setAttribute('aria-disabled', 'true');
+});
 
 for (const button of document.querySelectorAll('[data-home]')) {
   button.addEventListener('click', event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (button.matches('.wordmark') && !generator.hidden) {
-      hopAway();
+      hopAway(button.querySelector('.brand-mark'));
       return;
     }
     history.replaceState(null, '', window.location.pathname);
