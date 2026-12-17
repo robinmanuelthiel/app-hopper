@@ -26,7 +26,6 @@ h1 em { color: #548335; font-style: normal; }
 .card { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 30px; box-shadow: 0 12px 40px #233c2405, 0 2px 3px #233c2403; }
 .card-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 h2 { font-size: 17px; letter-spacing: -.5px; margin: 0; font-weight: 700; }
-.pill { font-size: 8px; letter-spacing: 1px; font-weight: 700; border: 1px solid var(--line); padding: 6px 8px; border-radius: 20px; white-space: nowrap; color: #647260; }
 .generator-card > .card-heading { margin-bottom: 24px; }
 .field { margin: 0 0 20px; }
 label { display: flex; justify-content: space-between; gap: 10px; font-weight: 650; font-size: 12px; margin-bottom: 9px; }
