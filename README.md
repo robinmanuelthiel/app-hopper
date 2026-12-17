@@ -8,7 +8,7 @@ App Hopper puts an app link and its web fallback in one shareable HTTPS link. It
 
 **[Teach your agent](https://robinmanuelthiel.github.io/app-hopper/teach/)** · [Agent skill](skills/app-hopper/SKILL.md)
 
-The homepage includes four public try-it links below **Teach your agent**: Rick Astley’s *Never Gonna Give You Up*, an Apple Maps Eiffel Tower pin, the [calibre DOCX demo](https://calibre-ebook.com/new-in/ten), and Daft Punk’s *Random Access Memories*. They open the link page in a new tab with a real destination, a matching HTTPS fallback, and a descriptive hint. The Word example requests view mode; its web fallback downloads the same public document rather than opening a web editor. These curated examples are separate from the fictional template and skill examples.
+The homepage includes a compact, wrapping row of three public try-it links below **Teach your agent**: Rick Astley’s *Never Gonna Give You Up*, an Apple Maps Eiffel Tower pin, and the [calibre DOCX demo](https://calibre-ebook.com/new-in/ten). On stacked layouts, the examples sit below the full-width generator card. They open the link page in a new tab with a real destination, a matching HTTPS fallback, and a descriptive hint. The Word example requests view mode; its web fallback downloads the same public document rather than opening a web editor. These curated examples are separate from the fictional template and skill examples.
 
 ## Templates
 

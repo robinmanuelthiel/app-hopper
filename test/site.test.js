@@ -53,6 +53,18 @@ test('the homepage explains app-first opening with a user-chosen browser fallbac
   assert.doesNotMatch(intro, /automatically redirect|fully private/i);
 });
 
+test('headline strokes are decorative rather than part of the accessible heading', async () => {
+  const source = await html('index.html');
+  const headline = source.match(/<h1 id="generator-title">([\s\S]*?)<\/h1>/)?.[1];
+  const decorations = [...headline.matchAll(/<svg\b([^>]*)>([\s\S]*?)<\/svg>/g)];
+  assert.ok(decorations.length);
+  for (const [, attributes, content] of decorations) {
+    assert.match(attributes, /aria-hidden="true"/);
+    assert.match(attributes, /focusable="false"/);
+    assert.doesNotMatch(content, /<(?:text|title|image|use)\b/);
+  }
+});
+
 test('the generator card has one descriptive heading followed by a non-heading subtitle', async () => {
   const source = await html('index.html');
   const heading = source.match(/<div class="card generator-card">\s*<div class="card-heading">([\s\S]*?)<\/div>/)?.[1];
@@ -70,14 +82,18 @@ test('the agent use case is tucked into a closed Why disclosure beside the Teach
   assert.match(actions, /<details id="agent-why" class="agent-why">\s*<summary>Why\?<\/summary>/);
   assert.match(actions, /Teach it to use App Hopper so those links open in the right app/);
   assert.match(actions, /browser fallback when available/);
-  assert.match(actions, /href="\.\/teach\/">Show me how/);
+  assert.match(actions, /Sometimes you are on your computer, sometimes you are on your phone\./);
+  assert.match(actions, /You have different apps installed, so ideally it sends you a link that supports both\./);
+  assert.match(actions, /<button\b[^>]*type="button"[^>]*aria-label="Close explanation"/);
+  assert.doesNotMatch(actions, /Show me how/);
 });
 
 test('public try-it links open the same-item launch page with meaningful hints and no raw URL labels', async () => {
   const source = await html('index.html');
   const section = source.match(/<section class="examples"[\s\S]*?<\/section>/)?.[0];
   assert.ok(section);
-  assert.ok(source.indexOf(section) > source.indexOf('class="agent-actions"'));
+  assert.equal([...source.matchAll(/<section class="examples"/g)].length, 1);
+  assert.ok(source.indexOf(section) > source.indexOf('id="result"'), 'Examples follow the form in reading order');
   assert.doesNotMatch(source, /Link page opens\./);
   const expected = [
     ['spotify', 'Spotify link', {
@@ -94,11 +110,6 @@ test('public try-it links open the same-item launch page with meaningful hints a
       'app-url': 'ms-word:ofv|u|https://calibre-ebook.com/downloads/demos/demo.docx',
       'web-url': 'https://calibre-ebook.com/downloads/demos/demo.docx',
       hint: 'calibre DOCX demo · web downloads the file',
-    }],
-    ['spotify', 'Spotify album', {
-      'app-url': 'spotify:album:4m2880jivSbbyEGAKfITCa',
-      'web-url': 'https://open.spotify.com/album/4m2880jivSbbyEGAKfITCa',
-      hint: 'Random Access Memories · Daft Punk',
     }],
   ];
   const anchors = [...section.matchAll(/<a href="([^"]+)" target="_blank" rel="noopener noreferrer">([^<]+) /g)];

@@ -11,6 +11,7 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const drafts = new Map();
 let selectedTemplate = 'generic';
 let cardAnimation;
+let homepageShown = false;
 
 function resizeCard(update) {
   const before = generatorCard.getBoundingClientRect().height;
@@ -37,7 +38,10 @@ function resizeCard(update) {
 }
 
 window.addEventListener('resize', () => cardAnimation?.cancel());
-reducedMotion.addEventListener('change', () => cardAnimation?.cancel());
+reducedMotion.addEventListener('change', () => {
+  cardAnimation?.cancel();
+  generator.classList.remove('headline-drawing');
+});
 
 for (const template of TEMPLATES) {
   const option = document.createElement('option');
@@ -123,6 +127,8 @@ function render() {
   }
 
   if (!link) {
+    generator.classList.toggle('headline-drawing', !homepageShown && !reducedMotion.matches);
+    homepageShown = true;
     generator.hidden = false;
     document.title = 'App Hopper · One link into your app or the web.';
     return;
@@ -189,11 +195,15 @@ form.addEventListener('input', event => {
 document.addEventListener('click', event => {
   if (agentWhy.open && !agentWhy.contains(event.target)) agentWhy.open = false;
 });
+function closeAgentWhy() {
+  agentWhy.open = false;
+  agentWhy.querySelector('summary').focus();
+}
+$('close-agent-why').addEventListener('click', closeAgentWhy);
 agentWhy.addEventListener('keydown', event => {
   if (event.key !== 'Escape' || !agentWhy.open) return;
   event.preventDefault();
-  agentWhy.open = false;
-  agentWhy.querySelector('summary').focus();
+  closeAgentWhy();
 });
 
 $('show-details').addEventListener('click', () => $('link-details').showModal());
