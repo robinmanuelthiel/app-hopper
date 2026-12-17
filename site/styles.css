@@ -29,7 +29,7 @@ main { flex: 1; width: min(960px, calc(100% - 40px)); margin: 0 auto; padding: 4
 .intro { grid-area: intro; align-self: end; padding: 10px 0 0; }
 .privacy-note { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 16px 0 0; color: #58694f; font-size: 11px; font-weight: 400; line-height: 1.6; }
 .privacy-note li { flex: 0 0 auto; padding: 3px 9px; border-radius: 999px; background: #eaf0e3; white-space: nowrap; }
-.examples { grid-area: examples; align-self: start; max-width: 340px; margin: 28px 0 32px; }
+.examples { grid-area: examples; align-self: start; max-width: 340px; margin: 40px 0 32px; }
 .examples h2 { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0; }
 .examples ul { display: flex; flex-wrap: wrap; gap: 0 16px; list-style: none; padding: 0; margin: 6px 0 0; }
 .examples a { display: inline-block; max-width: 100%; min-height: 32px; padding: 6px 0; color: var(--green); font-size: 12px; line-height: 20px; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 3px; }

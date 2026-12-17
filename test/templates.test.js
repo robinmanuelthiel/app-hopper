@@ -161,9 +161,9 @@ test('Obsidian example hint is exactly its complete vault-relative file path', (
 });
 
 
-test('every App URL help line shows a concise template-specific native URI shape', () => {
+test('App URL help explains Generic schemes and shows concise shapes for named templates', () => {
   const shapes = {
-    generic: 'myapp://open/item/123', obsidian: 'obsidian://open?vault=',
+    obsidian: 'obsidian://open?vault=',
     outlook: 'ms-outlook://emails/message/open?restID=', notion: 'notion://app.notion.com/p/',
     todoist: 'todoist://task?id=', spotify: 'spotify:track:', figma: 'figma://file/',
     miro: 'miroapp://miro.com/app/board/', word: 'ms-word:ofv|u|https://',
@@ -171,14 +171,19 @@ test('every App URL help line shows a concise template-specific native URI shape
     teams: 'msteams://teams.microsoft.com/l/channel/', vscode: 'vscode://file/',
     zoom: 'zoommtg://zoom.us/join?action=join&confno=', 'apple-maps': 'maps://?ll=',
   };
-  assert.equal(Object.keys(shapes).length, TEMPLATES.length);
+  assert.equal(Object.keys(shapes).length, TEMPLATES.length - 1);
   for (const template of TEMPLATES) {
-    const help = template.fields['app-url'].help;
-    assert.ok(help.includes(shapes[template.id]), `${template.id}: missing native URI shape`);
+    const { help, placeholder } = template.fields['app-url'];
+    if (template.id === 'generic') {
+      assert.match(placeholder, /^[a-z][a-z0-9+.-]*:\/\/.+/i);
+      assert.match(help, /URL scheme/i);
+      assert.doesNotMatch(help, /:\/\//);
+    } else {
+      assert.ok(help.includes(shapes[template.id]), `${template.id}: missing native URI shape`);
+    }
     assert.ok(help.length <= 100, `${template.id}: keep field help concise`);
     assert.equal(Object.hasOwn(template, 'description'), false);
   }
-  assert.match(getTemplate('generic').fields['app-url'].help, /custom native/i);
 });
 
 
