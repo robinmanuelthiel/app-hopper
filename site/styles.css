@@ -201,6 +201,9 @@ dialog h3 { font-size: 12px; }
 .teach-section a:not(.button) { text-decoration: underline; text-underline-offset: 3px; }
 .teach-section h3 { font-size: 14px; margin-top: 22px; }
 .teach-section pre { background: #f3f7ec; border: 1px solid var(--line); padding: 16px; border-radius: 10px; font-size: 11px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.teach-section .prompt-box { margin: 12px 0; padding: 14px 16px; background: #f3f7ec; border: 1px solid var(--line); border-radius: 10px; overflow-wrap: anywhere; }
+.teach-section .prompt-box h3 { margin: 0 0 6px; }
+.teach-section .prompt-box p { margin: 0; color: inherit; }
 .teach-section .skill-source { max-height: 540px; overflow: auto; }
 .teach-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
 .legal-section { max-width: 740px; margin: 0 auto; }
