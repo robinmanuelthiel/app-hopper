@@ -61,7 +61,6 @@ function showTemplate() {
   const template = getTemplate(selectedTemplate);
   const values = templateValues(template.id, drafts.get(template.id));
   $('template').value = template.id;
-  $('template-description').textContent = template.description;
   for (const [key, field] of Object.entries(template.fields)) {
     const input = $(key === 'hint' ? 'hint-input' : key);
     input.disabled = !field.enabled;
@@ -193,14 +192,18 @@ form.addEventListener('input', event => {
 });
 
 document.addEventListener('click', event => {
-  if (agentWhy.open && !agentWhy.contains(event.target)) agentWhy.open = false;
+  if (agentWhy.open && !agentWhy.contains(event.target)) {
+    const returnFocus = document.activeElement === document.body || agentWhy.contains(document.activeElement);
+    agentWhy.open = false;
+    if (returnFocus) agentWhy.querySelector('summary').focus();
+  }
 });
 function closeAgentWhy() {
   agentWhy.open = false;
   agentWhy.querySelector('summary').focus();
 }
 $('close-agent-why').addEventListener('click', closeAgentWhy);
-agentWhy.addEventListener('keydown', event => {
+document.addEventListener('keydown', event => {
   if (event.key !== 'Escape' || !agentWhy.open) return;
   event.preventDefault();
   closeAgentWhy();

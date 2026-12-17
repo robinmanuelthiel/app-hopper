@@ -4,15 +4,20 @@
 
 App Hopper puts an app link and its web fallback in one shareable HTTPS link. It tries opening the native app automatically and keeps a manual browser option available when supplied. It is a tiny, static deep-link bridge with a local generator, not an app-installation detector or automatic web redirect.
 
-**[Open App Hopper](https://robinmanuelthiel.github.io/app-hopper/)**
+**[Open App Hopper](https://hopinto.app/)**
 
-**[Teach your agent](https://robinmanuelthiel.github.io/app-hopper/teach/)** · [Agent skill](skills/app-hopper/SKILL.md)
+**[Teach your agent](https://hopinto.app/teach/)** · [Agent skill](skills/app-hopper/SKILL.md)
 
-The homepage includes a compact, wrapping row of three public try-it links below **Teach your agent**: Rick Astley’s *Never Gonna Give You Up*, an Apple Maps Eiffel Tower pin, and the [calibre DOCX demo](https://calibre-ebook.com/new-in/ten). On stacked layouts, the examples sit below the full-width generator card. They open the link page in a new tab with a real destination, a matching HTTPS fallback, and a descriptive hint. The Word example requests view mode; its web fallback downloads the same public document rather than opening a web editor. These curated examples are separate from the fictional template and skill examples.
+The homepage includes five compact, wrapping public examples: Spotify’s *Never Gonna Give You Up*, an Apple Maps Eiffel Tower pin, Wikipedia’s Apollo 11 article (iOS), NASA’s Curious Universe in Apple Podcasts (Mac), and the official Telegram News channel. Each link opens a launch page in a new tab with a descriptive hint and a same-item browser view, not a file download. Browser views are public; native clients still need the supported platform, an installed handler, and any required account. The examples sit below **Teach your agent** on desktop and below the full-width form on mobile. They are separate from the fictional template and skill examples.
+
+Public example format evidence:
+- [Wikipedia iOS handler](https://github.com/wikimedia/wikipedia-ios/blob/08b40ef031ee98a1367ab1058a7790057622ebeb/WikipediaUnitTests/Code/NSUserActivity%2BWMFExtensionsTest.m#L21-L25) pairs `wikipedia:` with the same article URL.
+- [Apple Podcasts vendor client](https://podcasts.apple.com/assets/index~28gBGKMGJZ.js) uses `podcasts:` on macOS 10.15+; iOS uses a different scheme.
+- [Telegram public username links](https://core.telegram.org/api/links#public-username-links) document `tg://resolve?domain=…`; the [public channel preview](https://t.me/s/telegram) publishes that same native link.
 
 ## Templates
 
-Start with **Generic**, the default, or choose an **App template**. Each template has a short description below the picker. Each field has guidance above its input and a right-aligned optional marker below; the small **Fill example** link below the app picker fills a fictional example. Yellow field warnings are reserved for essential limitations, such as an unavailable Web URL. General compatibility and platform notes stay in the agent guidance and format reference. Inapplicable inputs are disabled and never enter generated links; their field stays visible when it has a warning. Each app keeps its own draft, and the card smoothly resizes when switching apps (unless reduced motion is preferred).
+Start with **Generic**, the default, or choose an **App template**. Each field has guidance above its input, including the native URI shape for App URL, and a right-aligned optional marker below; the small **Fill example** link fills a fictional example. Yellow field warnings are reserved for essential limitations, such as an unavailable Web URL. General compatibility and platform notes stay in the agent guidance and format reference. Inapplicable inputs are disabled and never enter generated links; their field stays visible when it has a warning. Each app keeps its own draft, and the card smoothly resizes when switching apps (unless reduced motion is preferred).
 
 - **Generic:** any native app scheme, including unknown/custom schemes; optional app name, web fallback, and hint. Executable, file, web, and browser-internal URLs are blocked in the app field.
 - **Obsidian:** `obsidian://open` with a vault and note path. Web URL is unavailable; use only the full vault-relative file path (including `.md`) as the hint, with no extra text. For a note that already has a published web version, use Generic.
@@ -45,7 +50,7 @@ All fields are optional, but at least one of `app-url`, `web-url`, or `hint` mus
 Construct links as text. No code execution is required. Append `#` to the base URL, then join the nonempty `key=encoded-value` fields with `&`:
 
 ```text
-https://robinmanuelthiel.github.io/app-hopper/#app-url=myapp%3A%2F%2Fopen%2F42&hint=Projects%2FIdeas.md&app-name=My%20app
+https://hopinto.app/#app-url=myapp%3A%2F%2Fopen%2F42&hint=Projects%2FIdeas.md&app-name=My%20app
 ```
 
 Percent-encode each complete value once: `:` → `%3A`, `/` → `%2F`, `?` → `%3F`, `=` → `%3D`, `&` → `%26`, `#` → `%23`, `+` → `%2B`, `%` → `%25`, and spaces → `%20` (or `+` in the outer fragment). Leave letters, digits, `-._~` unchanged. UTF-8 percent-encode other characters. Existing inner URL escapes need an outer layer: an inner `%20` becomes `%2520` when wrapped. Do not put destinations before `#`. See the [skill](skills/app-hopper/SKILL.md) for complete plain-text examples for each template.
@@ -73,9 +78,15 @@ The launch page uses the available viewport height, including mobile browser chr
 - A no-referrer policy prevents sending the page address as a referrer. The content security policy blocks network requests from JavaScript and external resources.
 - URLs are validated before launch, unsafe scheme categories are blocked, web fallbacks require HTTPS without embedded credentials, and hints are rendered as plain text. Unknown native schemes are intentionally accepted. Only open links from senders you trust: installed handlers can perform actions, and web destinations may be malicious. Validation cannot prove an arbitrary scheme is safe.
 
+The header’s GitHub mark is from [Primer Octicons](https://github.com/primer/octicons), under its [MIT license](site/assets/octicons-LICENSE.txt).
+
+## Social preview
+
+The homepage ships static Open Graph and large-image card metadata with a public 1200 × 630 PNG. Previews always show App Hopper branding, never fragment destinations or hints. Artwork source: `scripts/social-preview.html`. To regenerate, connect an isolated Chromium debugging endpoint and run `CDP_URL=http://127.0.0.1:9222 node scripts/render-social-preview.mjs` with `playwright-core` available (or set `PLAYWRIGHT_MODULE` to its module path). Rendering is optional development tooling, not a site or deployment dependency.
+
 ## Teach your agent
 
-The homepage’s small **Why?** disclosure next to **Teach your agent** explains why agents should send these links. The skill tells your AI agent to use App Hopper when sending supported app resources, without fabricating unknown native URLs. The repository is both a Claude Code plugin/marketplace and a standard Agent Skills collection. It ships one skill, `skills/app-hopper/SKILL.md`, explaining the general URL contract, plain-text encoding, privacy, and every template with patterns and fictional examples. The generated [format reference](skills/app-hopper/references/templates.md) records supporting sources and platform caveats. No hooks, MCP servers, or runtime agent executables are registered.
+The homepage’s small **Why?** disclosure next to **Teach your agent** explains why agents should send these links. The Teach page presents the same rationale directly below its title. The skill tells your AI agent to use App Hopper when sending supported app resources, without fabricating unknown native URLs. The repository is both a Claude Code plugin/marketplace and a standard Agent Skills collection. It ships one skill, `skills/app-hopper/SKILL.md`, explaining the general URL contract, plain-text encoding, privacy, and every template with patterns and fictional examples. The generated [format reference](skills/app-hopper/references/templates.md) records supporting sources and platform caveats. No hooks, MCP servers, or runtime agent executables are registered.
 
 ### Claude Code
 
@@ -126,14 +137,14 @@ Choose one installation route per client to avoid duplicate skills/plugins. Use 
 
 ### Claude web/desktop and other agents
 
-Download the [skill ZIP](https://robinmanuelthiel.github.io/app-hopper/agent/app-hopper-skill.zip), then upload it through Claude's custom skills interface and enable it. Depending on the interface, this is **Customize → Skills** or **Plugins & skills**. Consult [Claude's current instructions](https://support.claude.com/en/articles/12512180-using-skills-in-claude); availability depends on account/organization policy. ZIP uploads are snapshots and must be re-uploaded to update.
+Download the [skill ZIP](https://hopinto.app/agent/app-hopper-skill.zip), then upload it through Claude's custom skills interface and enable it. Depending on the interface, this is **Customize → Skills** or **Plugins & skills**. Consult [Claude's current instructions](https://support.claude.com/en/articles/12512180-using-skills-in-claude); availability depends on account/organization policy. ZIP uploads are snapshots and must be re-uploaded to update.
 
-For other Agent Skills-compatible tools, install the complete `skills/app-hopper/` folder, including `references/`, in the tool's skill directory. Merely pointing any agent at a repository URL cannot guarantee automatic installation or updates. The [Teach your agent page](https://robinmanuelthiel.github.io/app-hopper/teach/) displays the full skill and provides copy/download options.
+For other Agent Skills-compatible tools, install the complete `skills/app-hopper/` folder, including `references/`, in the tool's skill directory. Merely pointing any agent at a repository URL cannot guarantee automatic installation or updates. The [Teach your agent page](https://hopinto.app/teach/) displays the full skill and provides copy/download options.
 
 ## Add a template
 
-1. Add an entry to **`site/src/templates.js`**. No UI rewrite or runtime dependency is needed. Use a unique kebab-case `id`, a `name`, `description`, and `schemes` (`null` for unrestricted native schemes, or a list such as `['mailto:']`).
-2. Define all four `fields`: `app-name`, `app-url`, `web-url`, `hint`. Each needs `enabled` and a `placeholder`; set `defaultValue` on the editable `app-name` to the readable app name, not on Generic. Explicitly cleared names must remain empty when switching drafts; every enabled field needs concise `help` text, displayed between its label and input. The UI marks enabled fields as optional below the input, so do not repeat that in `help`. Any field can have an optional plain-text `warning`, displayed below the input and optional marker as a yellow hint with an exclamation mark. Reserve warnings for essential limitations, such as an unavailable destination; keep account, platform, and other compatibility notes in `guidance` instead. Set `enabled: false` for inapplicable inputs and omit them from `example` and `patterns`; add `warning` to explain why. A disabled field with a warning stays visible without an optional marker; otherwise it is hidden.
+1. Add an entry to **`site/src/templates.js`**. No UI rewrite or runtime dependency is needed. Use a unique kebab-case `id`, a `name` and `schemes` (`null` for unrestricted native schemes, or a list such as `['mailto:']`).
+2. Define all four `fields`: `app-name`, `app-url`, `web-url`, `hint`. Each needs `enabled` and a `placeholder`; set `defaultValue` on the editable `app-name` to the readable app name, not on Generic. Explicitly cleared names must remain empty when switching drafts; every enabled field needs concise `help` text, displayed between its label and input. App URL help must show the template’s native URI shape, not a generic link description. The UI marks enabled fields as optional below the input, so do not repeat that in `help`. Any field can have an optional plain-text `warning`, displayed below the input and optional marker as a yellow hint with an exclamation mark. Reserve warnings for essential limitations, such as an unavailable destination; keep account, platform, and other compatibility notes in `guidance` instead. Set `enabled: false` for inapplicable inputs and omit them from `example` and `patterns`; add `warning` to explain why. A disabled field with a warning stays visible without an optional marker; otherwise it is hidden.
 3. Provide `patterns` explaining the field syntax, `guidance` for agents that does not require code execution, and a valid `example` with fictional destinations. Explain platform/permission limits rather than implying universal app support. Preserve Generic as the first/default entry. Add `sources`, an array of `{ title, url, note }` evidence entries; use official format documentation or maintained source when possible and explain any evidence limits in `note`. Native and HTTPS examples must be distinct and identify the same resource where supported. Do not imply universal exact-item support. Use `appTemplate` for shared editable-name fields where appropriate; Office entries share their view-only helper. Add known scheme names to `APP_SCHEMES` in `site/src/links.js`, and restrict known unsafe actions without removing Generic support for unknown native schemes. Keep user-visible skill prose free of typographic thought dashes; retain ASCII hyphens in syntax and commands.
 4. Run `npm run build:resources`. It regenerates the template sections in the canonical skill, the website's downloadable/displayed skill, format source references, and the upload ZIP from the same catalog. The ZIP includes the skill and its reference file. For general skill-procedure changes, edit only the text outside the generated template block in `skills/app-hopper/SKILL.md`.
 5. Bump the version in **both `package.json` and `.claude-plugin/plugin.json`** whenever published skill content changes, so Claude can detect updates. Keep version metadata in the manifest, not duplicated in the marketplace entry.
@@ -144,7 +155,7 @@ An entry follows this shape (expand each field as described above):
 
 ```js
 {
-  id: 'email', name: 'Email', description: 'Compose a message.',
+  id: 'email', name: 'Email',
   schemes: ['mailto:'],
   fields: {
     'app-name': { enabled: true, defaultValue: 'Email', placeholder: 'Email', help: 'Display name for the opening heading.' },

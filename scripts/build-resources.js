@@ -7,7 +7,7 @@ import { createLink } from '../site/src/links.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const check = process.argv.includes('--check');
-const base = 'https://robinmanuelthiel.github.io/app-hopper/';
+const base = 'https://hopinto.app/';
 const skillPath = 'skills/app-hopper/SKILL.md';
 const source = await readFile(root + skillPath, 'utf8');
 const catalog = TEMPLATES.map(template => {
@@ -16,7 +16,7 @@ const catalog = TEMPLATES.map(template => {
   const disabled = Object.entries(template.fields).filter(([, field]) => !field.enabled).map(([key]) => key);
   return [
     `### ${template.name}${template.id === 'generic' ? ' (default)' : ''}`,
-    '', template.description, '', 'Field template:', '', '```text', fields, '```', '',
+    '', 'Field template:', '', '```text', fields, '```', '',
     ...disabled.map(key => `Do not set \`${key}\` for this template.\n`),
     ...template.guidance.map(text => `- ${text}`),
     '', 'Example fields:', '', '```json', JSON.stringify(template.example, null, 2), '```',
@@ -34,7 +34,7 @@ const references = [
   '',
   ...TEMPLATES.filter(template => template.sources?.length).map(template => [
     `## ${template.name}`,
-    '', template.description, '',
+    '',
     ...template.guidance.map(text => `- ${text}`),
     '', ...template.sources.map(source => `- [${source.title}](${source.url})${source.note ? `: ${source.note}` : ''}`), '',
   ].join('\n')),

@@ -57,7 +57,10 @@ test('headline strokes are decorative rather than part of the accessible heading
   const source = await html('index.html');
   const headline = source.match(/<h1 id="generator-title">([\s\S]*?)<\/h1>/)?.[1];
   const decorations = [...headline.matchAll(/<svg\b([^>]*)>([\s\S]*?)<\/svg>/g)];
-  assert.ok(decorations.length);
+  assert.equal(decorations.length, 1);
+  assert.match(headline, /<span class="headline-green">app<\/span> <em class="headline-emphasis marked-word">or<svg/);
+  assert.match(headline, /<\/em> the <span class="headline-green">web<\/span>\./);
+  assert.equal([...decorations[0][2].matchAll(/<path\b/g)].length, 2);
   for (const [, attributes, content] of decorations) {
     assert.match(attributes, /aria-hidden="true"/);
     assert.match(attributes, /focusable="false"/);
@@ -106,12 +109,22 @@ test('public try-it links open the same-item launch page with meaningful hints a
       'web-url': 'https://maps.apple.com/place?coordinate=48.8584,2.2945&name=Eiffel%20Tower',
       hint: 'Eiffel Tower',
     }],
-    ['word', 'Word document', {
-      'app-url': 'ms-word:ofv|u|https://calibre-ebook.com/downloads/demos/demo.docx',
-      'web-url': 'https://calibre-ebook.com/downloads/demos/demo.docx',
-      hint: 'calibre DOCX demo · web downloads the file',
+    ['generic', 'Wikipedia article', {
+      'app-url': 'wikipedia://en.wikipedia.org/wiki/Apollo_11',
+      'web-url': 'https://en.wikipedia.org/wiki/Apollo_11',
+      hint: 'Apollo 11 · Wikipedia for iOS', 'app-name': 'Wikipedia',
+    }],
+    ['generic', 'Apple Podcasts show', {
+      'app-url': 'podcasts://podcasts.apple.com/us/podcast/nasas-curious-universe/id1505624059',
+      'web-url': 'https://podcasts.apple.com/us/podcast/nasas-curious-universe/id1505624059',
+      hint: 'NASA’s Curious Universe · Apple Podcasts for Mac', 'app-name': 'Apple Podcasts',
+    }],
+    ['generic', 'Telegram channel', {
+      'app-url': 'tg://resolve?domain=telegram', 'web-url': 'https://t.me/s/telegram',
+      hint: 'Telegram News · official public channel', 'app-name': 'Telegram',
     }],
   ];
+  assert.doesNotMatch(section, /ms-word|calibre|download|<p\b/);
   const anchors = [...section.matchAll(/<a href="([^"]+)" target="_blank" rel="noopener noreferrer">([^<]+) /g)];
   assert.equal(anchors.length, expected.length);
   for (const [index, [, href, label]] of anchors.entries()) {
@@ -123,7 +136,7 @@ test('public try-it links open the same-item launch page with meaningful hints a
     assert.equal(label, expectedLabel);
     assert.doesNotMatch(label, /https?:|spotify:|maps:/);
     const input = parseLink(destination.hash);
-    assert.deepEqual(input, { ...expectedInput, 'app-name': '' });
+    assert.deepEqual(input, { 'app-name': '', ...expectedInput });
     assert.deepEqual(templateInput(id, input), input);
   }
 });
@@ -161,7 +174,10 @@ test('the imprint and its public contact information need no JavaScript or exter
     const bytes = await readFile(new URL(`assets/${image}`, site));
     assert.equal(bytes.subarray(1, 4).toString(), 'PNG');
   }
-  assert.doesNotMatch(source, /<(?:img|link)\b[^>]*(?:src|href)="(?:https?:)?\/\//i);
+  for (const [tag] of source.matchAll(/<(?:img|link)\b[^>]*>/gi)) {
+    if (tag.includes('rel="canonical"')) continue;
+    assert.doesNotMatch(tag, /(?:src|href)="(?:https?:)?\/\//i);
+  }
 });
 
 test('each generator field orders its label, help, input, optional marker and warning together', async () => {
@@ -186,7 +202,9 @@ test('each generator field orders its label, help, input, optional marker and wa
 
 test('Teach explains the agent use case directly below its title without typographic thought dashes', async () => {
   const source = await html('teach/index.html');
-  assert.match(source, /<h1 id="teach-title">[^<]*<em>agent\.<\/em><\/h1>\s*<p class="lead">Teach your AI agent to send you links that open notes, tasks, and files in the corresponding native apps, with an optional web fallback\.<\/p>/);
+  const introduction = source.match(/<h1 id="teach-title">[^<]*<em>agent\.<\/em><\/h1>\s*<p class="lead">([^<]+)<\/p>/)?.[1];
+  assert.ok(introduction, 'The rationale should be visible directly below the title');
+  for (const point of ['sends you links all the time', 'computer or your phone', 'different apps installed', 'Teach it to use App Hopper', 'one shareable link', 'try the native app', 'browser fallback when available']) assert.ok(introduction.includes(point));
   assert.match(source, /best-effort automatic app-opening attempt/);
   assert.match(source, /does not detect installed apps or redirect to the web automatically/);
   assert.doesNotMatch(source, /[\u2010-\u2015\u2212\ufe58\ufe63\uff0d]/u);
@@ -195,4 +213,57 @@ test('Teach explains the agent use case directly below its title without typogra
   assert.match(skill, /When sending the user a supported app resource, use an App Hopper link/);
   assert.match(skill, /Do not fabricate an unknown native URL/);
   assert.match(skill, /No code, script, or tool execution is needed/);
+});
+
+
+test('template summaries are absent from the form, renderer, styles, and resource generator', async () => {
+  for (const path of ['../site/index.html', '../site/src/app.js', '../site/styles.css', '../scripts/build-resources.js']) {
+    const source = await readFile(new URL(path, import.meta.url), 'utf8');
+    assert.doesNotMatch(source, /template-description|template\.description/);
+  }
+  const source = await html('index.html');
+  assert.match(source, /<select id="template"><\/select>/);
+  assert.match(source, /<p id="app-url-help" class="field-description"><\/p>/);
+  assert.match(source, /id="app-url"[^>]*aria-describedby="app-url-help"/);
+});
+
+test('static social metadata uses one canonical public preview, independent of link fragments', async () => {
+  const source = await html('index.html');
+  const head = source.match(/<head>([\s\S]*?)<\/head>/)[1];
+  const tags = [...head.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]*)">/g)];
+  const metadata = Object.fromEntries(tags.map(([, key, value]) => [key, value]));
+  assert.equal([...head.matchAll(/rel="canonical"/g)].length, 1);
+  assert.match(head, /<link rel="canonical" href="https:\/\/hopinto\.app\/">/);
+  assert.equal(metadata['og:type'], 'website');
+  assert.equal(metadata['og:site_name'], 'App Hopper');
+  assert.equal(metadata['og:url'], 'https://hopinto.app/');
+  assert.equal(metadata['twitter:card'], 'summary_large_image');
+  const image = 'https://hopinto.app/assets/og-image.png';
+  assert.equal(metadata['og:image'], image);
+  assert.equal(metadata['twitter:image'], image);
+  assert.equal(metadata['og:image:type'], 'image/png');
+  assert.equal(metadata['og:image:width'], '1200');
+  assert.equal(metadata['og:image:height'], '630');
+  for (const key of ['og:title', 'twitter:title']) assert.match(metadata[key], /One link into your app or the web\./);
+  for (const key of ['og:description', 'twitter:description', 'og:image:alt', 'twitter:image:alt']) assert.ok(metadata[key].length > 40);
+  const social = tags.filter(([, key]) => /^(og:|twitter:)/.test(key));
+  assert.equal(new Set(social.map(([, key]) => key)).size, social.length);
+  for (const [, , value] of social) assert.doesNotMatch(value, /#|app-url|web-url|hint=|hoptino\.app|github\.io/);
+  const png = await readFile(new URL('assets/og-image.png', site));
+  assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  assert.equal(png.readUInt32BE(16), 1200);
+  assert.equal(png.readUInt32BE(20), 630);
+  assert.ok(png.length < 1_000_000);
+});
+
+
+test('shared headers use a decorative local GitHub mark without changing source link names', async () => {
+  for (const page of pages) {
+    const source = await html(page);
+    const link = source.match(/<a class="source-link"[^>]*>[\s\S]*?<\/a>/)[0];
+    assert.match(link, /href="https:\/\/github\.com\/robinmanuelthiel\/app-hopper"/);
+    assert.match(link, /<svg class="github-icon"[^>]*fill="currentColor"[^>]*aria-hidden="true"[^>]*focusable="false">/);
+    assert.match(link, /<\/svg>View source/);
+    assert.doesNotMatch(link, /<title|<image|<use/);
+  }
 });

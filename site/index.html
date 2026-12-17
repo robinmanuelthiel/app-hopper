@@ -9,6 +9,22 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f5f6ef">
   <title>App Hopper · One link into your app or the web.</title>
+  <link rel="canonical" href="https://hopinto.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="App Hopper">
+  <meta property="og:title" content="App Hopper · One link into your app or the web.">
+  <meta property="og:description" content="Put your app link and its web fallback in one shareable link. App Hopper tries the app first and offers a browser option when you need it. No sign-up. No tracking.">
+  <meta property="og:url" content="https://hopinto.app/">
+  <meta property="og:image" content="https://hopinto.app/assets/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="App Hopper. One link into your app or the web. App first. A browser option when you need it. hopinto.app.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="App Hopper · One link into your app or the web.">
+  <meta name="twitter:description" content="Put your app link and its web fallback in one shareable link. App first, with a browser option when you need it. No sign-up. No tracking.">
+  <meta name="twitter:image" content="https://hopinto.app/assets/og-image.png">
+  <meta name="twitter:image:alt" content="App Hopper. One link into your app or the web. App first. A browser option when you need it. hopinto.app.">
   <link rel="icon" href="./assets/grasshopper.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./src/app.js"></script>
@@ -20,14 +36,14 @@
       <span>app hopper<span class="brand-dot">.</span></span>
     </a>
     <nav class="header-links" aria-label="Resources">
-      <a class="source-link" href="https://github.com/robinmanuelthiel/app-hopper" rel="noopener noreferrer">View source <span aria-hidden="true">↗</span></a>
+      <a class="source-link" href="https://github.com/robinmanuelthiel/app-hopper" rel="noopener noreferrer"><svg class="github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg>View source <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
 
   <main class="app-main">
     <section id="generator" aria-labelledby="generator-title" hidden>
       <div class="intro">
-        <h1 id="generator-title">One link into your <em class="headline-emphasis"><span class="marked-word">app<svg class="headline-marker" viewBox="0 0 160 18" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M4 12 C42 4 99 3 156 7"/></svg></span> or the <span class="marked-word">web<svg class="headline-marker" viewBox="0 0 160 18" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M4 10 C53 4 108 5 156 9"/></svg></span></em>.</h1>
+        <h1 id="generator-title">One link into your <span class="headline-green">app</span> <em class="headline-emphasis marked-word">or<svg class="headline-marker" viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M4 8 C25 3 64 3 96 6"/><path pathLength="1" d="M6 16 C34 11 66 12 94 14"/></svg></em> the <span class="headline-green">web</span>.</h1>
         <p class="lead">Put your app link and its web fallback in one shareable link. App Hopper tries the app first and offers a browser option when you need it.</p>
         <ul class="privacy-note" role="list" aria-label="Privacy features"><li>No sign-up</li><li>No tracking</li><li>No stored links</li></ul>
         <div class="agent-actions">
@@ -49,8 +65,7 @@
         <form id="link-form" novalidate autocomplete="off">
           <div class="field template-picker">
             <label for="template">App template</label>
-            <div class="select-wrap"><select id="template" aria-describedby="template-description"></select></div>
-            <p id="template-description" class="field-description template-description"></p>
+            <div class="select-wrap"><select id="template"></select></div>
             <button id="use-example" class="text-link" type="button">Fill example</button>
           </div>
           <div class="field">
@@ -111,7 +126,9 @@
         <ul>
           <li><a href="./#app-url=spotify%3Atrack%3A4cOdK2wGLETKBW3PvgPWqT&amp;web-url=https%3A%2F%2Fopen.spotify.com%2Ftrack%2F4cOdK2wGLETKBW3PvgPWqT&amp;hint=Never+Gonna+Give+You+Up" target="_blank" rel="noopener noreferrer">Spotify link <span aria-hidden="true">↗</span></a></li>
           <li><a href="./#app-url=maps%3A%2F%2F%3Fll%3D48.8584%2C2.2945%26q%3DEiffel%2520Tower&amp;web-url=https%3A%2F%2Fmaps.apple.com%2Fplace%3Fcoordinate%3D48.8584%2C2.2945%26name%3DEiffel%2520Tower&amp;hint=Eiffel+Tower" target="_blank" rel="noopener noreferrer">Apple Maps link <span aria-hidden="true">↗</span></a></li>
-          <li><a href="./#app-url=ms-word%3Aofv%7Cu%7Chttps%3A%2F%2Fcalibre-ebook.com%2Fdownloads%2Fdemos%2Fdemo.docx&amp;web-url=https%3A%2F%2Fcalibre-ebook.com%2Fdownloads%2Fdemos%2Fdemo.docx&amp;hint=calibre+DOCX+demo+%C2%B7+web+downloads+the+file" target="_blank" rel="noopener noreferrer">Word document <span aria-hidden="true">↗</span></a></li>
+          <li><a href="./#app-url=wikipedia%3A%2F%2Fen.wikipedia.org%2Fwiki%2FApollo_11&amp;web-url=https%3A%2F%2Fen.wikipedia.org%2Fwiki%2FApollo_11&amp;hint=Apollo+11+%C2%B7+Wikipedia+for+iOS&amp;app-name=Wikipedia" target="_blank" rel="noopener noreferrer">Wikipedia article <span aria-hidden="true">↗</span></a></li>
+          <li><a href="./#app-url=podcasts%3A%2F%2Fpodcasts.apple.com%2Fus%2Fpodcast%2Fnasas-curious-universe%2Fid1505624059&amp;web-url=https%3A%2F%2Fpodcasts.apple.com%2Fus%2Fpodcast%2Fnasas-curious-universe%2Fid1505624059&amp;hint=NASA%E2%80%99s+Curious+Universe+%C2%B7+Apple+Podcasts+for+Mac&amp;app-name=Apple+Podcasts" target="_blank" rel="noopener noreferrer">Apple Podcasts show <span aria-hidden="true">↗</span></a></li>
+          <li><a href="./#app-url=tg%3A%2F%2Fresolve%3Fdomain%3Dtelegram&amp;web-url=https%3A%2F%2Ft.me%2Fs%2Ftelegram&amp;hint=Telegram+News+%C2%B7+official+public+channel&amp;app-name=Telegram" target="_blank" rel="noopener noreferrer">Telegram channel <span aria-hidden="true">↗</span></a></li>
         </ul>
       </section>
     </section>

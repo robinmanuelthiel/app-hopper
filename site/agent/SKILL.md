@@ -12,7 +12,7 @@ When sending the user a supported app resource, use an App Hopper link so it can
 No code, script, or tool execution is needed. Compose this HTTPS URL directly:
 
 ```text
-https://robinmanuelthiel.github.io/app-hopper/#app-url={encoded-app-url}&web-url={encoded-web-url}&hint={encoded-hint}&app-name={encoded-app-name}
+https://hopinto.app/#app-url={encoded-app-url}&web-url={encoded-web-url}&hint={encoded-hint}&app-name={encoded-app-name}
 ```
 
 - Include only fields that have values. At least one of `app-url`, `web-url`, or `hint` is required; `app-name` alone is not a destination.
@@ -45,7 +45,7 @@ hint: Projects/Ideas.md
 become this shareable link:
 
 ```text
-https://robinmanuelthiel.github.io/app-hopper/#app-url=myapp%3A%2F%2Fopen%2F42&hint=Projects%2FIdeas.md&app-name=My%20app
+https://hopinto.app/#app-url=myapp%3A%2F%2Fopen%2F42&hint=Projects%2FIdeas.md&app-name=My%20app
 ```
 
 Check that one decoding pass recovers the intended field values. Use exact field names once each. Web URLs must be HTTPS without credentials; app URLs must use native schemes, not executable, file, web, or browser-internal schemes. Known app schemes accept only the navigation shapes described below, even when wrapped without a template. Obsidian is limited to `obsidian://open`; never use links that create or edit notes. Generic still accepts unknown custom native schemes and their separately verified fallback formats. Validation checks syntax and scope, not existence or permission.
@@ -66,8 +66,6 @@ Examples below use fictional data. Replace it with authorized real destinations;
 
 <!-- templates:start -->
 ### Generic (default)
-
-Any native app scheme, including custom ones. Add a destination or hint, plus an optional app name.
 
 Field template:
 
@@ -96,12 +94,10 @@ Example fields:
 Example App Hopper URL:
 
 ```text
-https://robinmanuelthiel.github.io/app-hopper/#app-url=myapp%3A%2F%2Fopen%2Fitem%2F123&web-url=https%3A%2F%2Fexample.com%2Fitems%2F123&hint=Item+123+in+the+example+app&app-name=My+app
+https://hopinto.app/#app-url=myapp%3A%2F%2Fopen%2Fitem%2F123&web-url=https%3A%2F%2Fexample.com%2Fitems%2F123&hint=Item+123+in+the+example+app&app-name=My+app
 ```
 
 ### Obsidian
-
-Open a note in a local vault. Use the hint for its path; this template has no web fallback.
 
 Field template:
 
@@ -128,12 +124,10 @@ Example fields:
 Example App Hopper URL:
 
 ```text
-https://robinmanuelthiel.github.io/app-hopper/#app-url=obsidian%3A%2F%2Fopen%3Fvault%3DDemo%26file%3DProjects%252FHello%2520world.md&hint=Projects%2FHello+world.md
+https://hopinto.app/#app-url=obsidian%3A%2F%2Fopen%3Fvault%3DDemo%26file%3DProjects%252FHello%2520world.md&hint=Projects%2FHello+world.md
 ```
 
 ### Outlook
-
-Open an email in Outlook, with its existing browser link as an optional fallback.
 
 Field template:
 
@@ -160,12 +154,10 @@ Example fields:
 Example App Hopper URL:
 
 ```text
-https://robinmanuelthiel.github.io/app-hopper/#app-url=ms-outlook%3A%2F%2Femails%2Fmessage%2Fopen%3FrestID%3DEXAMPLE_MESSAGE_ID&web-url=https%3A%2F%2Foutlook.office.com%2Fmail%2Fdeeplink%2Fread%2FEXAMPLE_MESSAGE_ID&hint=Example+email+%C2%B7+open+with+the+right+Outlook+account
+https://hopinto.app/#app-url=ms-outlook%3A%2F%2Femails%2Fmessage%2Fopen%3FrestID%3DEXAMPLE_MESSAGE_ID&web-url=https%3A%2F%2Foutlook.office.com%2Fmail%2Fdeeplink%2Fread%2FEXAMPLE_MESSAGE_ID&hint=Example+email+%C2%B7+open+with+the+right+Outlook+account
 ```
 
 ### Notion
-
-Open a copied workspace page in Notion, with the same page on the web.
 
 Field template:
 
@@ -192,12 +184,10 @@ Example fields:
 Example App Hopper URL:
 
 ```text
-https://robinmanuelthiel.github.io/app-hopper/#app-url=notion%3A%2F%2Fapp.notion.com%2Fp%2F00000000000040008000000000000000&web-url=https%3A%2F%2Fapp.notion.com%2Fp%2F00000000000040008000000000000000&hint=Example+workspace+page
+https://hopinto.app/#app-url=notion%3A%2F%2Fapp.notion.com%2Fp%2F00000000000040008000000000000000&web-url=https%3A%2F%2Fapp.notion.com%2Fp%2F00000000000040008000000000000000&hint=Example+workspace+page
 ```
 
 ### Todoist
-
-Open an existing Todoist task using its current task ID.
 
 Field template:
 
@@ -224,12 +214,10 @@ Example fields:
 Example App Hopper URL:
 
 ```text
-https://robinmanuelthiel.github.io/app-hopper/#app-url=todoist%3A%2F%2Ftask%3Fid%3DEXAMPLE_TASK_ID&web-url=https%3A%2F%2Fapp.todoist.com%2Fapp%2Ftask%2FEXAMPLE_TASK_ID&hint=Example+task
+https://hopinto.app/#app-url=todoist%3A%2F%2Ftask%3Fid%3DEXAMPLE_TASK_ID&web-url=https%3A%2F%2Fapp.todoist.com%2Fapp%2Ftask%2FEXAMPLE_TASK_ID&hint=Example+task
 ```
 
 ### Spotify
-
-Open a track, album, artist, playlist, show, or episode in Spotify.
 
 Field template:
 
@@ -256,12 +244,10 @@ Example fields:
 Example App Hopper URL:
 
 ```text
-https://robinmanuelthiel.github.io/app-hopper/#app-url=spotify%3Atrack%3A0000000000000000000000&web-url=https%3A%2F%2Fopen.spotify.com%2Ftrack%2F0000000000000000000000&hint=Example+track
+https://hopinto.app/#app-url=spotify%3Atrack%3A0000000000000000000000&web-url=https%3A%2F%2Fopen.spotify.com%2Ftrack%2F0000000000000000000000&hint=Example+track
 ```
 
 ### Figma
-
-Open an individual Figma file, with its existing web link as a fallback.
 
 Field template:
 
@@ -288,12 +274,10 @@ Example fields:
 Example App Hopper URL:
 
 ```text
-https://robinmanuelthiel.github.io/app-hopper/#app-url=figma%3A%2F%2Ffile%2FEXAMPLEFigmaFileKey1234%3Fnode-id%3D1-2&web-url=https%3A%2F%2Fwww.figma.com%2Fdesign%2FEXAMPLEFigmaFileKey1234%2FExample%3Fnode-id%3D1-2&hint=Example+design+file
+https://hopinto.app/#app-url=figma%3A%2F%2Ffile%2FEXAMPLEFigmaFileKey1234%3Fnode-id%3D1-2&web-url=https%3A%2F%2Fwww.figma.com%2Fdesign%2FEXAMPLEFigmaFileKey1234%2FExample%3Fnode-id%3D1-2&hint=Example+design+file
 ```
 
 ### Miro
-
-Open a copied Miro board link in the desktop app.
 
 Field template:
 
@@ -320,12 +304,10 @@ Example fields:
 Example App Hopper URL:
 
 ```text
-https://robinmanuelthiel.github.io/app-hopper/#app-url=miroapp%3A%2F%2Fmiro.com%2Fapp%2Fboard%2FEXAMPLE_BOARD_ID%2F&web-url=https%3A%2F%2Fmiro.com%2Fapp%2Fboard%2FEXAMPLE_BOARD_ID%2F&hint=Example+board
+https://hopinto.app/#app-url=miroapp%3A%2F%2Fmiro.com%2Fapp%2Fboard%2FEXAMPLE_BOARD_ID%2F&web-url=https%3A%2F%2Fmiro.com%2Fapp%2Fboard%2FEXAMPLE_BOARD_ID%2F&hint=Example+board
 ```
 
 ### Word
-
-Open a Word document for viewing from a direct HTTPS file URL.
 
 Field template:
 
@@ -354,12 +336,10 @@ Example fields:
 Example App Hopper URL:
 
 ```text
-https://robinmanuelthiel.github.io/app-hopper/#app-url=ms-word%3Aofv%7Cu%7Chttps%3A%2F%2Ffiles.example.com%2FExample%2520document.docx&web-url=https%3A%2F%2Ffiles.example.com%2FExample%2520document.docx&hint=Example+document.docx
+https://hopinto.app/#app-url=ms-word%3Aofv%7Cu%7Chttps%3A%2F%2Ffiles.example.com%2FExample%2520document.docx&web-url=https%3A%2F%2Ffiles.example.com%2FExample%2520document.docx&hint=Example+document.docx
 ```
 
 ### Excel
-
-Open a Excel workbook for viewing from a direct HTTPS file URL.
 
 Field template:
 
@@ -388,12 +368,10 @@ Example fields:
 Example App Hopper URL:
 
 ```text
-https://robinmanuelthiel.github.io/app-hopper/#app-url=ms-excel%3Aofv%7Cu%7Chttps%3A%2F%2Ffiles.example.com%2FExample%2520workbook.xlsx&web-url=https%3A%2F%2Ffiles.example.com%2FExample%2520workbook.xlsx&hint=Example+workbook.xlsx
+https://hopinto.app/#app-url=ms-excel%3Aofv%7Cu%7Chttps%3A%2F%2Ffiles.example.com%2FExample%2520workbook.xlsx&web-url=https%3A%2F%2Ffiles.example.com%2FExample%2520workbook.xlsx&hint=Example+workbook.xlsx
 ```
 
 ### PowerPoint
-
-Open a PowerPoint presentation for viewing from a direct HTTPS file URL.
 
 Field template:
 
@@ -422,12 +400,10 @@ Example fields:
 Example App Hopper URL:
 
 ```text
-https://robinmanuelthiel.github.io/app-hopper/#app-url=ms-powerpoint%3Aofv%7Cu%7Chttps%3A%2F%2Ffiles.example.com%2FExample%2520presentation.pptx&web-url=https%3A%2F%2Ffiles.example.com%2FExample%2520presentation.pptx&hint=Example+presentation.pptx
+https://hopinto.app/#app-url=ms-powerpoint%3Aofv%7Cu%7Chttps%3A%2F%2Ffiles.example.com%2FExample%2520presentation.pptx&web-url=https%3A%2F%2Ffiles.example.com%2FExample%2520presentation.pptx&hint=Example+presentation.pptx
 ```
 
 ### Microsoft Teams
-
-Open a copied Teams channel, message, or existing chat, without creating an action.
 
 Field template:
 
@@ -455,12 +431,10 @@ Example fields:
 Example App Hopper URL:
 
 ```text
-https://robinmanuelthiel.github.io/app-hopper/#app-url=msteams%3A%2F%2Fteams.microsoft.com%2Fl%2Fchannel%2F19%253AEXAMPLE_CHANNEL%2540thread.tacv2%2FExample%2520channel%3FgroupId%3D11111111-1111-4111-8111-111111111111%26tenantId%3D22222222-2222-4222-8222-222222222222&web-url=https%3A%2F%2Fteams.microsoft.com%2Fl%2Fchannel%2F19%253AEXAMPLE_CHANNEL%2540thread.tacv2%2FExample%2520channel%3FgroupId%3D11111111-1111-4111-8111-111111111111%26tenantId%3D22222222-2222-4222-8222-222222222222&hint=Example+channel+%C2%B7+example+tenant
+https://hopinto.app/#app-url=msteams%3A%2F%2Fteams.microsoft.com%2Fl%2Fchannel%2F19%253AEXAMPLE_CHANNEL%2540thread.tacv2%2FExample%2520channel%3FgroupId%3D11111111-1111-4111-8111-111111111111%26tenantId%3D22222222-2222-4222-8222-222222222222&web-url=https%3A%2F%2Fteams.microsoft.com%2Fl%2Fchannel%2F19%253AEXAMPLE_CHANNEL%2540thread.tacv2%2FExample%2520channel%3FgroupId%3D11111111-1111-4111-8111-111111111111%26tenantId%3D22222222-2222-4222-8222-222222222222&hint=Example+channel+%C2%B7+example+tenant
 ```
 
 ### VS Code
-
-Open an absolute local file path in VS Code, with a line and column when known.
 
 Field template:
 
@@ -487,12 +461,10 @@ Example fields:
 Example App Hopper URL:
 
 ```text
-https://robinmanuelthiel.github.io/app-hopper/#app-url=vscode%3A%2F%2Ffile%2Fc%3A%2FExample%2Fproject%2FREADME.md%3A12%3A1&hint=c%3A%2FExample%2Fproject%2FREADME.md+%C2%B7+line+12
+https://hopinto.app/#app-url=vscode%3A%2F%2Ffile%2Fc%3A%2FExample%2Fproject%2FREADME.md%3A12%3A1&hint=c%3A%2FExample%2Fproject%2FREADME.md+%C2%B7+line+12
 ```
 
 ### Zoom
-
-Try a legacy desktop meeting-join URI, keeping the actual HTTPS invitation available.
 
 Field template:
 
@@ -520,12 +492,10 @@ Example fields:
 Example App Hopper URL:
 
 ```text
-https://robinmanuelthiel.github.io/app-hopper/#app-url=zoommtg%3A%2F%2Fzoom.us%2Fjoin%3Faction%3Djoin%26confno%3D00000000000&web-url=https%3A%2F%2Fzoom.us%2Fj%2F00000000000&hint=Fictional+demo+meeting
+https://hopinto.app/#app-url=zoommtg%3A%2F%2Fzoom.us%2Fjoin%3Faction%3Djoin%26confno%3D00000000000&web-url=https%3A%2F%2Fzoom.us%2Fj%2F00000000000&hint=Fictional+demo+meeting
 ```
 
 ### Apple Maps
-
-Show a coordinate pin, not directions or navigation actions.
 
 Field template:
 
@@ -552,6 +522,6 @@ Example fields:
 Example App Hopper URL:
 
 ```text
-https://robinmanuelthiel.github.io/app-hopper/#app-url=maps%3A%2F%2F%3Fll%3D0%2C0%26q%3DFictional%2520Demo%2520Pin&web-url=https%3A%2F%2Fmaps.apple.com%2Fplace%3Fcoordinate%3D0%2C0%26name%3DFictional%2520Demo%2520Pin&hint=Fictional+Demo+Pin+%C2%B7+0%2C+0
+https://hopinto.app/#app-url=maps%3A%2F%2F%3Fll%3D0%2C0%26q%3DFictional%2520Demo%2520Pin&web-url=https%3A%2F%2Fmaps.apple.com%2Fplace%3Fcoordinate%3D0%2C0%26name%3DFictional%2520Demo%2520Pin&hint=Fictional+Demo+Pin+%C2%B7+0%2C+0
 ```
 <!-- templates:end -->

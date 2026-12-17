@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
 import { TEMPLATES, getTemplate, templateInput, templateValues } from '../site/src/templates.js';
 import { createLink, parseLink } from '../site/src/links.js';
 import { SKILL_TEXT } from '../site/src/skill-content.js';
@@ -45,7 +46,8 @@ test('every contributed template has complete form fields and a valid, round-tri
     ids.add(template.id);
     assert.deepEqual(Object.keys(template.fields).sort(), ['app-name', 'app-url', 'hint', 'web-url']);
     for (const field of Object.values(template.fields)) assert.equal(typeof field.enabled, 'boolean');
-    assert.ok(template.name && template.description && template.guidance.length);
+    assert.ok(template.name && template.guidance.length);
+    assert.equal(Object.hasOwn(template, 'description'), false);
     const example = templateInput(template.id, template.example);
     const url = new URL(createLink(BASE, example));
     assert.equal(url.search, '');
@@ -115,9 +117,29 @@ test('the installed and website skills are identical and their example links mat
   assert.equal(SKILL_TEXT, installed);
   assert.equal(download, installed);
   for (const template of TEMPLATES) {
-    const example = createLink('https://robinmanuelthiel.github.io/app-hopper/', template.example);
+    const example = createLink('https://hopinto.app/', template.example);
     assert.ok(installed.includes(example), `Missing skill example for ${template.id}`);
   }
+});
+
+test('published agent instructions consistently target the canonical website', async () => {
+  const canonical = new URL('https://hopinto.app/');
+  const skill = await readFile(new URL('../skills/app-hopper/SKILL.md', import.meta.url), 'utf8');
+  const links = [...skill.matchAll(/^https:\/\/[^\s]+#.*$/gm)].map(match => new URL(match[0]));
+  assert.equal(links.length, TEMPLATES.length + 2);
+  for (const url of links) {
+    assert.equal(url.origin, canonical.origin);
+    assert.equal(url.pathname, '/');
+    assert.equal(url.search, '');
+  }
+  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  const teach = await readFile(new URL('../site/teach/index.html', import.meta.url), 'utf8');
+  const plugin = JSON.parse(await readFile(new URL('../.claude-plugin/plugin.json', import.meta.url), 'utf8'));
+  assert.equal(plugin.homepage, 'https://hopinto.app/teach/');
+  assert.equal(plugin.repository, 'https://github.com/robinmanuelthiel/app-hopper');
+  for (const path of ['', 'teach/', 'agent/app-hopper-skill.zip']) assert.ok(readme.includes(canonical.href + path));
+  for (const path of ['agent/SKILL.md', 'agent/app-hopper-skill.zip']) assert.ok(teach.includes(canonical.href + path));
+  for (const text of [skill, readme, teach, plugin.homepage]) assert.doesNotMatch(text, /robinmanuelthiel\.github\.io|hoptino\.app/);
 });
 
 test('plugin package versions agree and marketplace points to the real plugin', async () => {
@@ -136,4 +158,41 @@ test('Obsidian example hint is exactly its complete vault-relative file path', (
   const url = new URL(example['app-url']);
   assert.equal(example.hint, url.searchParams.get('file'));
   assert.equal(example.hint, 'Projects/Hello world.md');
+});
+
+
+test('every App URL help line shows a concise template-specific native URI shape', () => {
+  const shapes = {
+    generic: 'myapp://open/item/123', obsidian: 'obsidian://open?vault=',
+    outlook: 'ms-outlook://emails/message/open?restID=', notion: 'notion://app.notion.com/p/',
+    todoist: 'todoist://task?id=', spotify: 'spotify:track:', figma: 'figma://file/',
+    miro: 'miroapp://miro.com/app/board/', word: 'ms-word:ofv|u|https://',
+    excel: 'ms-excel:ofv|u|https://', powerpoint: 'ms-powerpoint:ofv|u|https://',
+    teams: 'msteams://teams.microsoft.com/l/channel/', vscode: 'vscode://file/',
+    zoom: 'zoommtg://zoom.us/join?action=join&confno=', 'apple-maps': 'maps://?ll=',
+  };
+  assert.equal(Object.keys(shapes).length, TEMPLATES.length);
+  for (const template of TEMPLATES) {
+    const help = template.fields['app-url'].help;
+    assert.ok(help.includes(shapes[template.id]), `${template.id}: missing native URI shape`);
+    assert.ok(help.length <= 100, `${template.id}: keep field help concise`);
+    assert.equal(Object.hasOwn(template, 'description'), false);
+  }
+  assert.match(getTemplate('generic').fields['app-url'].help, /custom native/i);
+});
+
+
+test('the upload ZIP contains the canonical skill and matching format reference', async () => {
+  const path = new URL('../site/agent/app-hopper-skill.zip', import.meta.url);
+  const files = JSON.parse(execFileSync('python3', ['-c', `
+import json, sys, zipfile
+from urllib.parse import unquote, urlparse
+with zipfile.ZipFile(unquote(urlparse(sys.argv[1]).path)) as archive:
+    assert archive.testzip() is None
+    print(json.dumps({name: archive.read(name).decode('utf-8') for name in archive.namelist()}))
+`, path.href], { encoding: 'utf8' }));
+  assert.deepEqual(Object.keys(files).sort(), ['app-hopper/SKILL.md', 'app-hopper/references/templates.md']);
+  assert.equal(files['app-hopper/SKILL.md'], SKILL_TEXT);
+  assert.equal(files['app-hopper/references/templates.md'], await readFile(new URL('../skills/app-hopper/references/templates.md', import.meta.url), 'utf8'));
+  assert.ok(files['app-hopper/SKILL.md'].includes('https://hopinto.app/#app-url='));
 });

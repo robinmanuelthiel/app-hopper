@@ -4,8 +4,6 @@ Generated from `site/src/templates.js`. Sources document formats, not successful
 
 ## Notion
 
-Open a copied workspace page in Notion, with the same page on the web.
-
 - For an actual copied workspace page URL, replace only https: with notion:. Current canonical links use app.notion.com/p/{page-id}; legacy notion.so and www.notion.so workspace page links also work. Preserve the original path, query, view, fragment, and existing escapes in both destinations.
 - Do not convert marketing/help pages, notion.site or custom-domain published sites, Notion Mail, or Notion Calendar. Do not derive a page ID from a database or data-source ID. Use the actual page link.
 - Native opening needs an installed handler, the correct account, and browser permission. There is no universal mobile handoff promise. App Hopper does not grant workspace access.
@@ -17,8 +15,6 @@ Open a copied workspace page in Notion, with the same page on the web.
 
 ## Todoist
 
-Open an existing Todoist task using its current task ID.
-
 - Use the current opaque v2 task ID as a string, not a numeric-only field. The task action has exactly one nonempty id and no other action parameters. Use the same ID for the HTTPS task path, encoding each inner component before the outer field.
 - This template opens existing tasks only. Do not use addtask, openquickadd, search, filters, or labels. Project web mapping is outside this template. Do not silently translate old numeric IDs, call an authenticated mapping API, or guess a new ID.
 - Todoist documents desktop 9.2.0+ and Android/iOS support. The app, correct account, and permission to access that task are still required.
@@ -28,8 +24,6 @@ Open an existing Todoist task using its current task ID.
 - [Todoist IDs](https://developer.todoist.com/api/v1/ids.md): Treat IDs as strings, not numbers.
 
 ## Spotify
-
-Open a track, album, artist, playlist, show, or episode in Spotify.
 
 - Prefer the actual Spotify uri and external_urls.spotify when supplied. Otherwise use the same content type and case-sensitive nonempty base62 ID in both destinations. The native URI is opaque: spotify:track:{id}, not spotify://track/{id}.
 - Supported types are track, album, artist, playlist, show, and episode only. Local files, search, playback commands, user/profile links, and legacy multipart URIs are outside this template.
@@ -42,8 +36,6 @@ Open a track, album, artist, playlist, show, or episode in Spotify.
 
 ## Figma
 
-Open an individual Figma file, with its existing web link as a fallback.
-
 - Build the native URI with file as its authority: figma://file/{file-key}. Do not blindly replace the web scheme, use www.figma.com as the native host, use an unverified native /design route, or use triple slashes.
 - Use the actual HTTPS /design/{same-key}/{name} or legacy /file/{same-key}/{name} link on figma.com or www.figma.com. Preserve its query and fragment. Copy a node-id without changing its spelling: modern hyphens and internal colons are not interchangeable guesses. Omit the native node-id query if none exists.
 - Only individual files are supported, not Community, plugin, login, or action links. Native evidence is a maintained desktop integration, not a formal vendor URI contract. The recipient needs the macOS/Windows desktop app and file access; no mobile or Linux guarantee is made.
@@ -55,8 +47,6 @@ Open an individual Figma file, with its existing web link as a fallback.
 
 ## Miro
 
-Open a copied Miro board link in the desktop app.
-
 - For an actual https://miro.com/app/board/{id}/ link, change only https: to miroapp:. Preserve the existing encoded board ID, path, query, and fragment. miro: and invented /open routes are not verified aliases.
 - The native format is documented in Miro vendor-community support and corroborated desktop integrations, not a universal platform contract. It targets the macOS/Windows desktop app and registered users, with no native Linux/mobile or exact board-focus promise.
 - The same-item HTTPS fallback is the original board link. Opening it still requires the appropriate Miro account and board permissions.
@@ -66,8 +56,6 @@ Open a copied Miro board link in the desktop app.
 - [Miro desktop app](https://help.miro.com/hc/en-us/articles/360017572854-Desktop-app): Official desktop platform and account limitations.
 
 ## Word
-
-Open a Word document for viewing from a direct HTTPS file URL.
 
 - Use ms-word:ofv|u|{direct-HTTPS-file-URL}, with no double slash after the scheme. ofv explicitly requests viewing, not editing. The direct canonical file URL is not a viewer page, sharing redirect, or nested launcher.
 - Keep the complete embedded HTTPS URL, including its original query, fragment, and existing escapes. Do not parse out only its pathname. Encode the complete Office URI once as outer app-url; this also encodes the pipe separators.
@@ -82,8 +70,6 @@ Open a Word document for viewing from a direct HTTPS file URL.
 
 ## Excel
 
-Open a Excel workbook for viewing from a direct HTTPS file URL.
-
 - Use ms-excel:ofv|u|{direct-HTTPS-file-URL}, with no double slash after the scheme. ofv explicitly requests viewing, not editing. The direct canonical file URL is not a viewer page, sharing redirect, or nested launcher.
 - Keep the complete embedded HTTPS URL, including its original query, fragment, and existing escapes. Do not parse out only its pathname. Encode the complete Office URI once as outer app-url; this also encodes the pipe separators.
 - For example, ms-word:ofv|u|https://files.example.com/Project%20Plan.docx?version=1&lang=en becomes ms-word%3Aofv%7Cu%7Chttps%3A%2F%2Ffiles.example.com%2FProject%2520Plan.docx%3Fversion%3D1%26lang%3Den as the outer app-url value. Excel and PowerPoint use the same encoding rule.
@@ -96,8 +82,6 @@ Open a Excel workbook for viewing from a direct HTTPS file URL.
 - [Integrate with Office on Android](https://learn.microsoft.com/en-us/office/client-developer/integration/integrate-with-office-from-android-applications): Platform-specific installed-app requirements.
 
 ## PowerPoint
-
-Open a PowerPoint presentation for viewing from a direct HTTPS file URL.
 
 - Use ms-powerpoint:ofv|u|{direct-HTTPS-file-URL}, with no double slash after the scheme. ofv explicitly requests viewing, not editing. The direct canonical file URL is not a viewer page, sharing redirect, or nested launcher.
 - Keep the complete embedded HTTPS URL, including its original query, fragment, and existing escapes. Do not parse out only its pathname. Encode the complete Office URI once as outer app-url; this also encodes the pipe separators.
@@ -112,8 +96,6 @@ Open a PowerPoint presentation for viewing from a direct HTTPS file URL.
 
 ## Microsoft Teams
 
-Open a copied Teams channel, message, or existing chat, without creating an action.
-
 - Start with an actual Teams Copy Link, not an address-bar URL. For documented channel, message, or existing-chat navigation routes under teams.microsoft.com/l/, change only https: to msteams:. Do not use msteams:https://... or teams.live.com.
 - A channel route is /l/channel/{encoded-channel-id}/{encoded-name}?groupId={GUID}&tenantId={GUID}. Existing message routes are /l/message/{encoded-channel-or-chat-id}/{message-id}; existing chats use /l/chat/{encoded-chat-id}/conversations. Preserve copied navigation parameters; never invent tenant or group IDs. Private/shared channels may include ngc=true and allowXTenantAccess=true (boolean true/false only). Chat-message links may include context={"contextType":"chat"}; encode that JSON query value first and retain no extra context actions.
 - Encode inner channel/name segments first. For example, 19:EXAMPLE_CHANNEL@thread.tacv2 becomes 19%3AEXAMPLE_CHANNEL%40thread.tacv2, then its percent signs become %25 in the outer app-url. Keep the original HTTPS query and escapes for the same destination.
@@ -124,8 +106,6 @@ Open a copied Teams channel, message, or existing chat, without creating an acti
 
 ## VS Code
 
-Open an absolute local file path in VS Code, with a line and column when known.
-
 - Use vscode://file/{absolute-file-path}, or the documented vscode-insiders: alternative. Line and column are positive integers and may be omitted when unknown. Encode spaces in path components, while preserving drive, slash, and line/column colons before encoding the complete outer app-url.
 - Examples include vscode://file/c:/Example/project/README.md:12:1 and vscode://file/Example/project/README.md:12:1 for an absolute POSIX path. These fictional files must be replaced with authorized paths that exist on the recipient’s device.
 - There is no universal HTTPS fallback for a local file. Omit web-url unless separately supplied and verified to identify the same resource and version. Never invent a GitHub repository, ref, or path. https://vscode.dev/redirect?url= is a desktop launcher, not a browser resource.
@@ -135,8 +115,6 @@ Open an absolute local file path in VS Code, with a line and column when known.
 - [Workspace Trust](https://code.visualstudio.com/docs/editing/workspaces/workspace-trust): Opening files/workspaces can activate tooling. Trust is not granted by a link.
 
 ## Zoom
-
-Try a legacy desktop meeting-join URI, keeping the actual HTTPS invitation available.
 
 - The desktop zoommtg://zoom.us/join?action=join&confno={digits} shape is legacy and best-effort. Zoom staff explicitly describe direct client URI integration as unsupported; do not present it as a stable supported integration or a successful join.
 - Use the original actual HTTPS /j/{same-meeting-id} invitation as web-url, retaining its actual Zoom host and query. HTTPS may show an app-choice page; browser join depends on host policy.
@@ -151,8 +129,6 @@ Try a legacy desktop meeting-join URI, keeping the actual HTTPS invitation avail
 - [Encoded meeting invite passwords](https://devforum.zoom.us/t/ability-to-include-password-on-url-using-get-parameter/11818): Opaque invite pwd tokens must not be guessed from a passcode.
 
 ## Apple Maps
-
-Show a coordinate pin, not directions or navigation actions.
 
 - Use only a coordinate pin: maps://?ll={latitude},{longitude}&q={encoded-label}. The native URI has no host and no path. ll is required once; q may be omitted. Latitude must be finite and between -90 and 90; longitude between -180 and 180.
 - The corresponding modern HTTPS destination is https://maps.apple.com/place?coordinate={same-latitude},{same-longitude}&name={encoded-label}. Omit name when no label is supplied. Encode each label first, then encode each complete URL in the outer fragment. Do not add directions, reports, tracking, or other actions.
