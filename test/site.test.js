@@ -42,7 +42,7 @@ test('pages show privacy points once and retain footer navigation to the imprint
 test('the homepage explains app-first opening with a user-chosen browser fallback', async () => {
   const source = await html('index.html');
   const headline = source.match(/<h1 id="generator-title">([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]+>/g, '');
-  assert.equal(headline, 'One link. In the app or on the web.');
+  assert.equal(headline, 'One link. To the app or the web.');
   assert.ok(source.includes(`<title>App Hopper · ${headline}</title>`));
   const intro = source.match(/<div class="intro">([\s\S]*?)<\/div>/)?.[1];
   const lead = intro.match(/<p class="lead">([\s\S]*?)<\/p>/)?.[1];
@@ -62,7 +62,7 @@ test('headline strokes are decorative rather than part of the accessible heading
   assert.equal(decorations.length, 1);
   assert.match(headline, /<span class="headline-green">app<\/span>/);
   assert.match(headline, /<em class="headline-emphasis marked-word">or<svg/);
-  assert.match(headline, /<\/em> on the <span class="headline-green">web<\/span>\./);
+  assert.match(headline, /<\/em> the <span class="headline-green">web<\/span>\./);
   assert.equal([...decorations[0][2].matchAll(/<path\b/g)].length, 2);
   for (const [, attributes, content] of decorations) {
     assert.match(attributes, /aria-hidden="true"/);
@@ -80,16 +80,13 @@ test('the generator card has one descriptive heading followed by a non-heading s
   assert.doesNotMatch(source, /<h[1-6]\b[^>]*>Make your next hop<\/h[1-6]>/);
 });
 
-test('the agent use case is tucked into a closed Why disclosure beside the Teach link', async () => {
+test('the agent use case is visible above the Teach link without a disclosure', async () => {
   const source = await html('index.html');
-  const actions = source.match(/<div class="agent-actions">([\s\S]*?)<\/details>/)?.[1];
-  assert.ok(actions);
-  assert.match(actions, /class="button outline teach-link" href="\.\/teach\/"/);
-  assert.match(actions, /<details id="agent-why" class="agent-why">\s*<summary>Why\?<\/summary>/);
-  assert.match(actions, /Teach your agent to send one App Hopper link/);
-  assert.match(actions, /same email in Outlook on your computer or in the browser on your iPad/);
-  assert.match(actions, /<button\b[^>]*type="button"[^>]*aria-label="Close explanation"/);
-  assert.doesNotMatch(actions, /Show me how/);
+  const section = source.match(/<section class="agent-section" aria-labelledby="agent-title">([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(section);
+  assert.match(section, /<h2 id="agent-title">For AI agents<\/h2>/);
+  assert.match(section, /<p>[^<]*same email in Outlook[^<]*browser on an iPad[^<]*<\/p>\s*<a class="button outline teach-link" href="\.\/teach\/"/);
+  assert.doesNotMatch(source, /agent-why|agent-aside/);
 });
 
 test('public try-it links open the same-item launch page with meaningful hints and no raw URL labels', async () => {

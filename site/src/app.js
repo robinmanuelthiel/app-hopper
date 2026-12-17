@@ -7,7 +7,6 @@ const generator = $('generator');
 const launcher = $('launcher');
 const form = $('link-form');
 const generatorCard = document.querySelector('.generator-card');
-const agentWhy = $('agent-why');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const drafts = new Map();
 let selectedTemplate = 'generic';
@@ -97,7 +96,6 @@ $('use-example').addEventListener('click', () => {
 
 function reset() {
   hopperFlight?.cancel();
-  agentWhy.open = false;
   document.body.classList.remove('launch-mode');
   if ($('link-details').open) $('link-details').close();
   $('hint-title').textContent = 'A helpful hint';
@@ -194,24 +192,6 @@ form.addEventListener('submit', event => {
 
 form.addEventListener('input', event => {
   if (event.target !== $('template')) resizeCard(clearResult);
-});
-
-document.addEventListener('click', event => {
-  if (agentWhy.open && !agentWhy.contains(event.target)) {
-    const returnFocus = document.activeElement === document.body || agentWhy.contains(document.activeElement);
-    agentWhy.open = false;
-    if (returnFocus) agentWhy.querySelector('summary').focus();
-  }
-});
-function closeAgentWhy() {
-  agentWhy.open = false;
-  agentWhy.querySelector('summary').focus();
-}
-$('close-agent-why').addEventListener('click', closeAgentWhy);
-document.addEventListener('keydown', event => {
-  if (event.key !== 'Escape' || !agentWhy.open) return;
-  event.preventDefault();
-  closeAgentWhy();
 });
 
 $('show-details').addEventListener('click', () => $('link-details').showModal());
