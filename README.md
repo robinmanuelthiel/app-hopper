@@ -1,6 +1,6 @@
-# App Hopper 🦗
+<img src="docs/readme-banner.svg" alt="App Hopper" width="100%" height="80">
 
-<img src="docs/readme-banner.svg" alt="The App Hopper grasshopper leaps across a dotted trail" width="100%">
+# App Hopper 🦗
 
 **One link. To the app or the web.**
 
