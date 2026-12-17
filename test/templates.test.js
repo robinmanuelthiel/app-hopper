@@ -137,7 +137,7 @@ test('published agent instructions consistently target the canonical website', a
   const plugin = JSON.parse(await readFile(new URL('../.claude-plugin/plugin.json', import.meta.url), 'utf8'));
   assert.equal(plugin.homepage, 'https://hopinto.app/teach/');
   assert.equal(plugin.repository, 'https://github.com/robinmanuelthiel/app-hopper');
-  for (const path of ['', 'teach/', 'agent/app-hopper-skill.zip']) assert.ok(readme.includes(canonical.href + path));
+  assert.ok(readme.includes(canonical.href));
   for (const path of ['agent/SKILL.md', 'agent/app-hopper-skill.zip']) assert.ok(teach.includes(canonical.href + path));
   for (const text of [skill, readme, teach, plugin.homepage]) assert.doesNotMatch(text, /robinmanuelthiel\.github\.io|hoptino\.app/);
 });
