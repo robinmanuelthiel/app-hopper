@@ -3,28 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="Put your app link and its web fallback in one shareable link. App Hopper tries the app first and offers a browser option when you need it. No sign-up. No tracking.">
+  <meta name="description" content="Not every device has the same apps. One link tries the app first and lets you open the same email, task, or file in your browser.">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f5f6ef">
-  <title>App Hopper · One link into your app or the web.</title>
+  <title>App Hopper · One link. In the app or on the web.</title>
   <link rel="canonical" href="https://hopinto.app/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="App Hopper">
-  <meta property="og:title" content="App Hopper · One link into your app or the web.">
-  <meta property="og:description" content="Put your app link and its web fallback in one shareable link. App Hopper tries the app first and offers a browser option when you need it. No sign-up. No tracking.">
+  <meta property="og:title" content="App Hopper · One link. In the app or on the web.">
+  <meta property="og:description" content="Not every device has the same apps. One link tries the app first and lets you open the same email, task, or file in your browser.">
   <meta property="og:url" content="https://hopinto.app/">
   <meta property="og:image" content="https://hopinto.app/assets/og-image.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="App Hopper. One link into your app or the web. App first. A browser option when you need it. hopinto.app.">
+  <meta property="og:image:alt" content="App Hopper. One link. In the app or on the web. Open the same email, task, or file across devices. hopinto.app.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="App Hopper · One link into your app or the web.">
-  <meta name="twitter:description" content="Put your app link and its web fallback in one shareable link. App first, with a browser option when you need it. No sign-up. No tracking.">
+  <meta name="twitter:title" content="App Hopper · One link. In the app or on the web.">
+  <meta name="twitter:description" content="Not every device has the same apps. One link tries the app first and lets you open the same email, task, or file in your browser.">
   <meta name="twitter:image" content="https://hopinto.app/assets/og-image.png">
-  <meta name="twitter:image:alt" content="App Hopper. One link into your app or the web. App first. A browser option when you need it. hopinto.app.">
+  <meta name="twitter:image:alt" content="App Hopper. One link. In the app or on the web. Open the same email, task, or file across devices. hopinto.app.">
   <link rel="icon" href="./assets/grasshopper.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./src/app.js"></script>
@@ -32,7 +32,10 @@
 <body>
   <header class="site-header">
     <a class="wordmark" href="./" data-home aria-label="App Hopper home">
-      <img src="./assets/grasshopper.svg" alt="" width="38" height="38">
+      <svg class="brand-mark" viewBox="0 0 80 80" width="38" height="38" fill="none" aria-hidden="true" focusable="false">
+        <use href="./assets/grasshopper.svg#tile"/>
+        <use class="hopper" href="./assets/grasshopper.svg#hopper"/>
+      </svg>
       <span>app hopper<span class="brand-dot">.</span></span>
     </a>
     <nav class="header-links" aria-label="Resources">
@@ -43,8 +46,8 @@
   <main class="app-main">
     <section id="generator" aria-labelledby="generator-title" hidden>
       <div class="intro">
-        <h1 id="generator-title">One link into your <span class="headline-green">app</span> <em class="headline-emphasis marked-word">or<svg class="headline-marker" viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M4 8 C25 3 64 3 96 6"/><path pathLength="1" d="M6 16 C34 11 66 12 94 14"/></svg></em> the <span class="headline-green">web</span>.</h1>
-        <p class="lead">Put your app link and its web fallback in one shareable link. App Hopper tries the app first and offers a browser option when you need it.</p>
+        <h1 id="generator-title">One link. <br>In the <span class="headline-green">app</span> <br><em class="headline-emphasis marked-word">or<svg class="headline-marker" viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M4 8 C25 3 64 3 96 6"/><path pathLength="1" d="M6 16 C34 11 66 12 94 14"/></svg></em> on the <span class="headline-green">web</span>.</h1>
+        <p class="lead">Not every device has the same apps. Pair the app and web links for an email, task, or file. App Hopper tries the app first. If it doesn’t open, choose “Open in Web”.</p>
         <ul class="privacy-note" role="list" aria-label="Privacy features"><li>No sign-up</li><li>No tracking</li><li>No stored links</li></ul>
         <div class="agent-actions">
           <a class="button outline teach-link" href="./teach/">Teach your agent <span aria-hidden="true">↗</span></a>
@@ -52,7 +55,7 @@
             <summary>Why?</summary>
             <div class="agent-why-note">
               <button id="close-agent-why" class="icon-button agent-why-close" type="button" aria-label="Close explanation"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
-              <p>Your agent sends you links all the time. Sometimes you are on your computer, sometimes you are on your phone. You have different apps installed, so ideally it sends you a link that supports both. Teach it to use App Hopper so those links open in the right app, with a browser fallback when available.</p>
+              <p>Your agent sends you links all the time. Say you have Outlook on your computer but not on your iPad. Teach your agent to send one App Hopper link so you can read the same email in Outlook on your computer or in the browser on your iPad.</p>
             </div>
           </details>
         </div>

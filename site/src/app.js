@@ -2,6 +2,7 @@ import { appName, createLink, parseLink } from './links.js';
 import { TEMPLATES, getTemplate, templateInput, templateValues } from './templates.js';
 
 const $ = id => document.getElementById(id);
+const homeTitle = document.title;
 const generator = $('generator');
 const launcher = $('launcher');
 const form = $('link-form');
@@ -11,6 +12,7 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const drafts = new Map();
 let selectedTemplate = 'generic';
 let cardAnimation;
+let hopperFlight;
 let homepageShown = false;
 
 function resizeCard(update) {
@@ -40,6 +42,7 @@ function resizeCard(update) {
 window.addEventListener('resize', () => cardAnimation?.cancel());
 reducedMotion.addEventListener('change', () => {
   cardAnimation?.cancel();
+  hopperFlight?.cancel();
   generator.classList.remove('headline-drawing');
 });
 
@@ -93,6 +96,7 @@ $('use-example').addEventListener('click', () => {
 });
 
 function reset() {
+  hopperFlight?.cancel();
   agentWhy.open = false;
   document.body.classList.remove('launch-mode');
   if ($('link-details').open) $('link-details').close();
@@ -129,7 +133,7 @@ function render() {
     generator.classList.toggle('headline-drawing', !homepageShown && !reducedMotion.matches);
     homepageShown = true;
     generator.hidden = false;
-    document.title = 'App Hopper · One link into your app or the web.';
+    document.title = homeTitle;
     return;
   }
 
@@ -181,6 +185,7 @@ form.addEventListener('submit', event => {
     $('copy-status').textContent = '';
     $('generated-url').focus();
     $('generated-url').select();
+    $('generated-url').scrollLeft = 0;
   } catch (error) {
     $('result').hidden = true;
     $('form-error').textContent = error.message;
@@ -241,13 +246,48 @@ $('copy-link').addEventListener('click', async () => {
   } catch {
     $('generated-url').focus();
     $('generated-url').select();
-    $('copy-status').textContent = 'Select and copy the link above. Your browser blocked clipboard access.';
+    $('copy-status').textContent = 'Clipboard blocked. Copy the selected link manually.';
   }
 });
 
+function hopAway() {
+  const hopper = document.querySelector('.wordmark .hopper');
+  if (!hopper) return;
+
+  // Move the actual hopper out of the tile so only a fresh page can launch it again.
+  const mark = hopper.ownerSVGElement;
+  const flyer = mark.cloneNode(false);
+  flyer.append(hopper);
+  if (reducedMotion.matches || !flyer.animate) return;
+
+  const { left, top, width } = mark.getBoundingClientRect();
+  const travel = Math.min(360, (window.innerWidth - left - width) * .72);
+  const pose = (progress, y, angle) =>
+    `translate(${left + travel * progress}px, ${y}px) rotate(${angle}deg)`;
+  flyer.classList.add('hopper-flight');
+  document.body.append(flyer);
+  hopperFlight = flyer.animate([
+    { transform: pose(0, top, 0), easing: 'ease-out' },
+    { transform: pose(0, top + 4, -5) + ' scale(1.12, .7)', offset: .1, easing: 'ease-in' },
+    { transform: pose(.08, top - 20, -25) + ' scale(.95, 1.1)', offset: .17 },
+    { transform: pose(.23, -width * 1.5, -30), offset: .28 },
+    { transform: pose(.4, -width * 1.5, 15), offset: .4, easing: 'cubic-bezier(.35, 0, .7, .35)' },
+    { transform: pose(1, window.innerHeight + width, 375) },
+  ], { duration: 1450, fill: 'forwards' });
+  hopperFlight.onfinish = hopperFlight.oncancel = () => {
+    flyer.remove();
+    hopperFlight = null;
+  };
+}
+
 for (const button of document.querySelectorAll('[data-home]')) {
   button.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    if (button.matches('.wordmark') && !generator.hidden) {
+      hopAway();
+      return;
+    }
     history.replaceState(null, '', window.location.pathname);
     render();
   });

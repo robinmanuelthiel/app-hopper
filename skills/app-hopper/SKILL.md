@@ -1,11 +1,13 @@
 ---
 name: app-hopper
-description: Send supported notes, tasks, files, and other resources as native-app App Hopper links, with optional manual web fallbacks and hints.
+description: Use App Hopper when mentioning or sharing emails, notes, tasks, files, or other supported items. Pair native links with matching web fallbacks when available.
 ---
 
 # App Hopper links
 
-When sending the user a supported app resource, use an App Hopper link so it can open in the corresponding native app, with an optional web fallback. Wrap verified native deep links in clickable HTTPS links for messengers and other surfaces that block custom schemes. Do not fabricate an unknown native URL: use a real web-only link or useful hint instead, or ask for a working destination.
+When you mention an email, task, note, file, or other supported item, link to it with one App Hopper link. Use a verified native link and include the HTTPS link to the same item whenever available. The user may have the app on one device but not another.
+
+Wrap verified native deep links in clickable HTTPS links for messengers and other surfaces that block custom schemes. Do not fabricate an unknown native URL: use a real web-only link or useful hint instead, or ask for a working destination.
 
 ## Build a link as text
 

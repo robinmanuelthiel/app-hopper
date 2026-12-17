@@ -1,8 +1,8 @@
 {
   "name": "app-hopper",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "private": true,
-  "description": "One link into your app or the web. Native-app links for you and your AI agent.",
+  "description": "One link. In the app or on the web. Native-app links for you and your AI agent.",
   "type": "module",
   "scripts": {
     "test": "node --test",

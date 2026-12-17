@@ -42,11 +42,13 @@ test('pages show privacy points once and retain footer navigation to the imprint
 test('the homepage explains app-first opening with a user-chosen browser fallback', async () => {
   const source = await html('index.html');
   const headline = source.match(/<h1 id="generator-title">([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]+>/g, '');
-  assert.equal(headline, 'One link into your app or the web.');
+  assert.equal(headline, 'One link. In the app or on the web.');
+  assert.ok(source.includes(`<title>App Hopper · ${headline}</title>`));
   const intro = source.match(/<div class="intro">([\s\S]*?)<\/div>/)?.[1];
   const lead = intro.match(/<p class="lead">([\s\S]*?)<\/p>/)?.[1];
-  assert.match(lead, /app link and its web fallback in one shareable link/);
-  assert.match(lead, /tries the app first and offers a browser option when you need it/);
+  assert.match(lead, /device has the same apps/);
+  assert.match(lead, /app and web links for an email, task, or file/);
+  assert.match(lead, /tries the app first.*choose “Open in Web”/);
   assert.doesNotMatch(lead, /agent/i);
   assert.match(intro, /href="\.\/teach\/"/);
   assert.ok(intro.indexOf('class="privacy-note"') > intro.indexOf('class="lead"'), 'Privacy notes should follow the introduction');
@@ -58,8 +60,9 @@ test('headline strokes are decorative rather than part of the accessible heading
   const headline = source.match(/<h1 id="generator-title">([\s\S]*?)<\/h1>/)?.[1];
   const decorations = [...headline.matchAll(/<svg\b([^>]*)>([\s\S]*?)<\/svg>/g)];
   assert.equal(decorations.length, 1);
-  assert.match(headline, /<span class="headline-green">app<\/span> <em class="headline-emphasis marked-word">or<svg/);
-  assert.match(headline, /<\/em> the <span class="headline-green">web<\/span>\./);
+  assert.match(headline, /<span class="headline-green">app<\/span>/);
+  assert.match(headline, /<em class="headline-emphasis marked-word">or<svg/);
+  assert.match(headline, /<\/em> on the <span class="headline-green">web<\/span>\./);
   assert.equal([...decorations[0][2].matchAll(/<path\b/g)].length, 2);
   for (const [, attributes, content] of decorations) {
     assert.match(attributes, /aria-hidden="true"/);
@@ -83,10 +86,8 @@ test('the agent use case is tucked into a closed Why disclosure beside the Teach
   assert.ok(actions);
   assert.match(actions, /class="button outline teach-link" href="\.\/teach\/"/);
   assert.match(actions, /<details id="agent-why" class="agent-why">\s*<summary>Why\?<\/summary>/);
-  assert.match(actions, /Teach it to use App Hopper so those links open in the right app/);
-  assert.match(actions, /browser fallback when available/);
-  assert.match(actions, /Sometimes you are on your computer, sometimes you are on your phone\./);
-  assert.match(actions, /You have different apps installed, so ideally it sends you a link that supports both\./);
+  assert.match(actions, /Teach your agent to send one App Hopper link/);
+  assert.match(actions, /same email in Outlook on your computer or in the browser on your iPad/);
   assert.match(actions, /<button\b[^>]*type="button"[^>]*aria-label="Close explanation"/);
   assert.doesNotMatch(actions, /Show me how/);
 });
@@ -152,6 +153,9 @@ test('local navigation and assets resolve within a project-base deployment', asy
       const path = destination.pathname.slice(base.pathname.length);
       const file = new URL(path.endsWith('/') || !path ? `${path}index.html` : path, site);
       assert.ok((await stat(file)).isFile(), `${page}: missing target: ${value}`);
+      if (path.endsWith('.svg') && destination.hash) {
+        assert.ok((await html(path)).includes(`id="${destination.hash.slice(1)}"`), `${page}: missing SVG layer: ${value}`);
+      }
     }
   }
 });
@@ -204,13 +208,14 @@ test('Teach explains the agent use case directly below its title without typogra
   const source = await html('teach/index.html');
   const introduction = source.match(/<h1 id="teach-title">[^<]*<em>agent\.<\/em><\/h1>\s*<p class="lead">([^<]+)<\/p>/)?.[1];
   assert.ok(introduction, 'The rationale should be visible directly below the title');
-  for (const point of ['sends you links all the time', 'computer or your phone', 'different apps installed', 'Teach it to use App Hopper', 'one shareable link', 'try the native app', 'browser fallback when available']) assert.ok(introduction.includes(point));
-  assert.match(source, /best-effort automatic app-opening attempt/);
+  for (const point of ['Outlook', 'computer', 'iPad', 'one App Hopper link', 'Open in Web', 'same email']) assert.ok(introduction.includes(point));
+  assert.match(source, /Whenever you mention an email, task, file, or other item I can open/);
   assert.match(source, /does not detect installed apps or redirect to the web automatically/);
   assert.doesNotMatch(source, /[\u2010-\u2015\u2212\ufe58\ufe63\uff0d]/u);
   const skill = await readFile(new URL('agent/SKILL.md', site), 'utf8');
   assert.doesNotMatch(skill, /[\u2010-\u2015\u2212\ufe58\ufe63\uff0d]/u);
-  assert.match(skill, /When sending the user a supported app resource, use an App Hopper link/);
+  assert.match(skill, /When you mention an email.*one App Hopper link/);
+  assert.match(skill, /include the HTTPS link to the same item whenever available/);
   assert.match(skill, /Do not fabricate an unknown native URL/);
   assert.match(skill, /No code, script, or tool execution is needed/);
 });
@@ -244,7 +249,7 @@ test('static social metadata uses one canonical public preview, independent of l
   assert.equal(metadata['og:image:type'], 'image/png');
   assert.equal(metadata['og:image:width'], '1200');
   assert.equal(metadata['og:image:height'], '630');
-  for (const key of ['og:title', 'twitter:title']) assert.match(metadata[key], /One link into your app or the web\./);
+  for (const key of ['og:title', 'twitter:title']) assert.equal(metadata[key], head.match(/<title>([^<]+)<\/title>/)[1]);
   for (const key of ['og:description', 'twitter:description', 'og:image:alt', 'twitter:image:alt']) assert.ok(metadata[key].length > 40);
   const social = tags.filter(([, key]) => /^(og:|twitter:)/.test(key));
   assert.equal(new Set(social.map(([, key]) => key)).size, social.length);

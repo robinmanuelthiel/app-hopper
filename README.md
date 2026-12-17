@@ -1,8 +1,8 @@
 # App Hopper 🦗
 
-**One link into your app or the web.**
+**One link. In the app or on the web.**
 
-App Hopper puts an app link and its web fallback in one shareable HTTPS link. It tries opening the native app automatically and keeps a manual browser option available when supplied. It is a tiny, static deep-link bridge with a local generator, not an app-installation detector or automatic web redirect.
+Have Outlook on your computer but not on your iPad? You or your agent can combine the app and web links for the same email into one HTTPS link. App Hopper tries the app first. If it doesn’t open, choose **Open in Web** to read the message in your browser. The web option appears only when a web link is included.
 
 **[Open App Hopper](https://hopinto.app/)**
 
@@ -86,7 +86,7 @@ The homepage ships static Open Graph and large-image card metadata with a public
 
 ## Teach your agent
 
-The homepage’s small **Why?** disclosure next to **Teach your agent** explains why agents should send these links. The Teach page presents the same rationale directly below its title. The skill tells your AI agent to use App Hopper when sending supported app resources, without fabricating unknown native URLs. The repository is both a Claude Code plugin/marketplace and a standard Agent Skills collection. It ships one skill, `skills/app-hopper/SKILL.md`, explaining the general URL contract, plain-text encoding, privacy, and every template with patterns and fictional examples. The generated [format reference](skills/app-hopper/references/templates.md) records supporting sources and platform caveats. No hooks, MCP servers, or runtime agent executables are registered.
+The homepage’s small **Why?** disclosure next to **Teach your agent** explains why agents should send these links. The Teach page presents the same rationale directly below its title. The skill tells your AI agent to use App Hopper when mentioning or sharing supported items, without fabricating unknown native URLs. The repository is both a Claude Code plugin/marketplace and a standard Agent Skills collection. It ships one skill, `skills/app-hopper/SKILL.md`, explaining the general URL contract, plain-text encoding, privacy, and every template with patterns and fictional examples. The generated [format reference](skills/app-hopper/references/templates.md) records supporting sources and platform caveats. No hooks, MCP servers, or runtime agent executables are registered.
 
 ### Claude Code
 

@@ -1,6 +1,6 @@
 {
   "name": "app-hopper",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Build App Hopper links for native apps with optional web fallbacks and hints.",
   "author": { "name": "Robin-Manuel Thiel" },
   "homepage": "https://hopinto.app/teach/",

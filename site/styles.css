@@ -10,6 +10,7 @@ button, a, input, textarea, select, summary { -webkit-tap-highlight-color: trans
 .site-header { padding: 28px 0; }
 .wordmark { display: flex; flex-shrink: 0; align-items: center; gap: 9px; font-size: 23px; font-weight: 750; letter-spacing: -1px; white-space: nowrap; }
 .brand-dot { color: #5c9538; }
+.hopper-flight { position: fixed; top: 0; left: 0; z-index: 3; pointer-events: none; }
 .source-link { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 13px; color: #4b5d50; }
 .github-icon { flex-shrink: 0; }
 .source-link:hover, footer a:hover, .back-link:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -110,19 +111,22 @@ footer { padding: 24px 0; border-top: 1px solid var(--line); color: #53644c; fon
 .back-link { display: inline-block; margin-top: 24px; font-size: 12px; color: #5c7250; }
 @media (min-width: 1100px) {
   .site-header { padding: 12px 0; }
-  .app-main { padding: 8px 0; }
-  .generator-card { padding: 20px; }
-  .generator-card > .card-heading { margin-bottom: 12px; }
-  .generator-card .field { margin-bottom: 6px; }
-  .generator-card .field:not(.template-picker) { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 12px; row-gap: 6px; align-items: baseline; }
-  .generator-card .field:not(.template-picker) label { grid-column: 1; grid-row: 1; margin: 0; }
-  .generator-card .field-description { grid-column: 2; grid-row: 1; margin: 0; }
-  .generator-card input, .generator-card textarea, .generator-card .field-optional, .generator-card .field-warning { grid-column: 1 / -1; }
-  .generator-card .field-optional { margin: 0; }
+  .site-header:has(.brand-mark) { padding: clamp(12px, 5vh - 26px, 24px) 0; }
+  .app-main { --field-gap: clamp(6px, 4vh - 23px, 16px); padding: calc(2 * var(--field-gap)) 0 var(--field-gap); }
+  .generator-card { padding: calc(12px + var(--field-gap)); }
+  .generator-card > .card-heading { margin-bottom: calc(4px + var(--field-gap)); }
+  .generator-card .field { margin-bottom: var(--field-gap); }
+  .generator-card .field:not(.template-picker) label { margin-bottom: 4px; }
+  .generator-card .field-description { margin-bottom: calc(var(--field-gap) / 2); }
   .template-picker { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; }
   .template-picker label { grid-column: 1; grid-row: 1; margin: 0; }
   .template-picker .text-link { grid-column: 2; grid-row: 1; padding: 0; }
   .template-picker .select-wrap { grid-column: 1 / -1; grid-row: 2; }
+  .result { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; align-items: center; margin-top: 16px; padding-top: 16px; }
+  .result label, .result-actions { margin: 0; }
+  .result input { min-width: 0; }
+  .result-actions > * { flex: auto; }
+  .result .field-help { grid-area: 1 / 2; margin: 0; text-align: right; }
   footer { padding: 12px 0; }
 }
 @media (max-width: 720px) {
@@ -146,7 +150,7 @@ footer { padding: 24px 0; border-top: 1px solid var(--line); color: #53644c; fon
 body.launch-mode { height: 100svh; height: 100dvh; min-height: 0; overflow: hidden; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 .launch-mode .site-header { flex-shrink: 0; width: calc(100% - 32px); padding: 12px 0; }
 .launch-mode .wordmark { font-size: 20px; }
-.launch-mode .wordmark img { width: 30px; height: 30px; }
+.launch-mode .wordmark .brand-mark { width: 30px; height: 30px; }
 .launch-mode main { display: flex; align-items: center; justify-content: center; min-height: 0; max-width: none; width: min(570px, calc(100% - 32px)); padding: 8px 0 16px; }
 .launch-mode footer { display: none; }
 .launch-mode .launch-section { display: flex; flex-direction: column; width: 100%; margin: 0; max-height: 100%; min-height: 0; }
@@ -179,6 +183,7 @@ dialog h3 { font-size: 12px; }
   .launch-mode .launch-links { margin-top: 8px; }
 }
 @media (max-width: 380px) {
+  .intro h1 { font-size: min(50px, 14vw); }
   .header-links { gap: 10px; }
   .header-links .source-link { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 11px; }
   .launch-mode .launch-actions { gap: 8px; }
