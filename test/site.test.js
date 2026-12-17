@@ -81,13 +81,16 @@ test('the generator card has one descriptive heading followed by a non-heading s
 
 test('the agent use case has a short summary and a closed Why disclosure beside the Teach link', async () => {
   const source = await html('index.html');
-  assert.match(source, /Say your agent sends you a link to an email.*Outlook on one computer.*browser on another/);
+  const summary = source.match(/<h2 id="agent-title">Built for AI Agents\.<\/h2>\s*<p>([^<]*)<\/p>/)?.[1];
+  assert.ok(summary);
+  assert.match(summary, /without knowing which apps you have installed.*Ask yours to use App Hopper/);
+  assert.doesNotMatch(summary, /Outlook/);
   const actions = source.match(/<div class="agent-actions">([\s\S]*?)<\/details>/)?.[1];
   assert.ok(actions);
   assert.match(actions, /class="button outline teach-link" href="\.\/teach\/"/);
   assert.match(actions, /<details id="agent-why" class="agent-why">\s*<summary>Why\?<\/summary>/);
   assert.match(actions, /doesn’t switch to the browser automatically/);
-  assert.match(actions, /computer without Outlook.*web address for the same email.*Open in Web/);
+  assert.match(actions, /link to an email.*open it in Outlook.*computer without Outlook.*Open in Web.*same email.*if your agent included its web address/);
   assert.match(actions, /<button\b[^>]*type="button"[^>]*aria-label="Close explanation"/);
   assert.doesNotMatch(actions, /Show me how/);
 });
