@@ -39,7 +39,8 @@ h1 em { color: #548335; font-style: normal; }
 .card { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 30px; box-shadow: 0 12px 40px #233c2405, 0 2px 3px #233c2403; }
 .card-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 h2 { font-size: 17px; letter-spacing: -.5px; margin: 0; font-weight: 700; }
-.generator-card > .card-heading { margin-bottom: 24px; }
+.generator-card > .card-heading { display: block; margin-bottom: 24px; }
+.generator-card .card-subtitle { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; font-style: italic; }
 .generator-card { min-height: 0; }
 .generator-card.resizing { overflow: hidden; }
 .field { margin: 0 0 20px; }

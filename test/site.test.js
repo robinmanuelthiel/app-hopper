@@ -53,6 +53,15 @@ test('the homepage explains app-first opening with a user-chosen browser fallbac
   assert.doesNotMatch(intro, /automatically redirect|fully private/i);
 });
 
+test('the generator card has one descriptive heading followed by a non-heading subtitle', async () => {
+  const source = await html('index.html');
+  const heading = source.match(/<div class="card generator-card">\s*<div class="card-heading">([\s\S]*?)<\/div>/)?.[1];
+  assert.ok(heading);
+  assert.match(heading, /^\s*<h2>Generate your own link<\/h2>\s*<p class="card-subtitle">Make your next hop<\/p>\s*$/);
+  assert.equal([...source.matchAll(/<h[1-6]\b[^>]*>Generate your own link<\/h[1-6]>/g)].length, 1);
+  assert.doesNotMatch(source, /<h[1-6]\b[^>]*>Make your next hop<\/h[1-6]>/);
+});
+
 test('the agent use case is tucked into a closed Why disclosure beside the Teach link', async () => {
   const source = await html('index.html');
   const actions = source.match(/<div class="agent-actions">([\s\S]*?)<\/details>/)?.[1];
