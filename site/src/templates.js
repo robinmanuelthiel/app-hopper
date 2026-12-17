@@ -46,7 +46,7 @@ export const TEMPLATES = [
       'app-name': { enabled: true, placeholder: 'My app', help: 'Name shown when opening the app.' },
       'app-url': { enabled: true, placeholder: 'myapp://open/item/123', help: 'Use a link that starts with the app’s own URL scheme.' },
       'web-url': { enabled: true, placeholder: 'https://example.com/items/123', help: 'Fallback link for your browser.' },
-      hint: { enabled: true, placeholder: 'Path or context', help: 'Context if the link cannot open.' },
+      hint: { enabled: true, placeholder: 'Path or context', help: 'Add context to share with your link.' },
     },
     patterns: {
       'app-name': '{app-display-name}',

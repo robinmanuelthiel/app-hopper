@@ -99,7 +99,8 @@ function reset() {
   hopperFlight?.cancel();
   document.body.classList.remove('launch-mode');
   if ($('link-details').open) $('link-details').close();
-  $('hint-title').textContent = 'A helpful hint';
+  $('hint').textContent = '';
+  $('hint-copy-status').classList.add('visually-hidden');
   $('hint-copy-status').textContent = '';
   $('copy-hint').setAttribute('aria-label', 'Copy hint');
   $('copy-hint-icon').toggleAttribute('hidden', false);
@@ -224,6 +225,7 @@ $('copy-hint').addEventListener('click', async () => {
     $('copy-hint').setAttribute('aria-label', 'Hint copied');
     $('copy-hint-icon').toggleAttribute('hidden', true);
     $('copy-hint-done').toggleAttribute('hidden', false);
+    $('hint-copy-status').classList.add('visually-hidden');
     $('hint-copy-status').textContent = 'Hint copied.';
   } catch {
     if ($('hint').textContent !== hint) return;
@@ -232,7 +234,7 @@ $('copy-hint').addEventListener('click', async () => {
     range.selectNodeContents($('hint'));
     selection.removeAllRanges();
     selection.addRange(range);
-    $('hint-title').textContent = 'Select and copy the hint';
+    $('hint-copy-status').classList.remove('visually-hidden');
     $('hint-copy-status').textContent = 'Clipboard access blocked. The hint is selected for manual copying.';
     $('hint').focus({ preventScroll: true });
   }

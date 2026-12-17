@@ -17,6 +17,14 @@ test('at least one nonempty field is required', () => {
   }
 });
 
+test('blank hints do not accompany a usable web destination', () => {
+  for (const hint of ['', ' ', '\n\t']) {
+    const link = parseLink('#' + new URLSearchParams({ 'web-url': WEB, hint }));
+    assert.equal(link.hint, '');
+    assert.equal(link['web-url'], WEB);
+  }
+});
+
 test('every nonempty field combination round-trips through the fragment', () => {
   for (let mask = 1; mask < 16; mask++) {
     if (mask === 8) continue;
