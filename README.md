@@ -13,8 +13,8 @@ Have Outlook on one computer but not another? You or your agent can combine the 
 The landing page is a generator with four fields:
 
 - `app-url`: an app's complete deep link. App Hopper tries opening it automatically and keeps an **Open in App** retry button available.
-- `web-url`: an optional HTTPS fallback. When supplied, an **Open in Web** button appears. It never redirects to the web automatically.
-- `hint`: optional plain text, such as a note path or instructions, with a copy button on the link page. No Markdown or HTML is interpreted.
+- `web-url`: an HTTPS destination. When an app URL is also present, **Open in Web** is a manual choice. Without an app URL, the web destination opens directly.
+- `hint`: optional plain text, such as a note path or instructions, with a copy button when the link page is shown. Web-only links skip that page. No Markdown or HTML is interpreted.
 - `app-name`: an optional readable name for the opening heading, especially for custom apps. Known app names are recognized when omitted. Maximum 80 characters, on one line.
 
 All fields are optional, but at least one of `app-url`, `web-url`, or `hint` must be nonempty. An app name alone is not a destination. A hint-only link works too. Links are constructed and resolved entirely from the URL fragment; nothing needs to be registered or saved.

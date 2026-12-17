@@ -10,7 +10,7 @@ button, a, input, textarea, select, summary { -webkit-tap-highlight-color: trans
 .site-header { padding: 28px 0; }
 .wordmark { display: flex; flex-shrink: 0; align-items: center; gap: 9px; font-size: 23px; font-weight: 750; letter-spacing: -1px; white-space: nowrap; }
 .brand-dot { color: #5c9538; }
-.hopper-flight { position: fixed; top: 0; left: 0; z-index: 3; pointer-events: none; }
+.hopper-flight { position: fixed; top: 0; left: 0; z-index: 6; pointer-events: none; overflow: visible; }
 .source-link { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 13px; color: #4b5d50; }
 .github-icon { flex-shrink: 0; }
 .source-link:hover, footer a:hover, .back-link:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -157,7 +157,6 @@ body.launch-mode { height: 100svh; height: 100dvh; min-height: 0; overflow: hidd
 .launch-mode .wordmark { font-size: 20px; }
 .launch-mode .wordmark .brand-mark { width: 30px; height: 30px; }
 .launch-mode main { display: flex; align-items: center; justify-content: center; min-height: 0; max-width: none; width: min(570px, calc(100% - 32px)); padding: 8px 0 16px; }
-.launch-mode footer { display: none; }
 .launch-mode .launch-section { display: flex; flex-direction: column; width: 100%; margin: 0; max-height: 100%; min-height: 0; }
 .launch-mode .hop-mark { flex-shrink: 0; margin-bottom: 12px; }
 .launch-mode .hop-mark svg { display: block; width: clamp(40px, 8dvh, 64px); height: clamp(40px, 8dvh, 64px); }

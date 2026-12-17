@@ -1,11 +1,11 @@
 ---
 name: app-hopper
-description: Use App Hopper when mentioning or sharing emails, notes, tasks, files, or other supported items. Pair native links with matching web fallbacks when available.
+description: Use App Hopper by default whenever you include a link to a specific item in an app, even if the user did not ask for a link. Examples include emails, notes, tasks, issues, documents, and files. Use it even for web-only item links. Skip ordinary websites and app homepages.
 ---
 
 # App Hopper links
 
-When you mention an email, task, note, file, or other supported item, link to it with one App Hopper link. Use a verified native link when available, and include the HTTPS link to the same item whenever available. The user may have the app on one computer but not another.
+Whenever you include a link to a specific item in an app, use one App Hopper link by default, even in a summary or when the user did not explicitly ask for a link. A mention alone does not require a link. Skip ordinary websites and app homepages. Use a verified native link when available, and include the HTTPS link to the same item whenever available.
 
 If you only have a working web URL, make a web-only App Hopper link. Do not fabricate an unknown native URL or guess a web equivalent. If neither URL is available, make a hint-only link if the context is useful on its own. Otherwise, ask for a working destination.
 
@@ -56,7 +56,7 @@ Return a clickable Markdown link with a meaningful label, such as `[Open note](G
 
 ## Behavior and privacy
 
-- An `app-url` triggers a best-effort automatic app-opening attempt. The link page retains an Open in App retry button and offers Open in Web only when `web-url` exists. It never automatically redirects to the web.
+- An `app-url` triggers a best-effort automatic app-opening attempt. The link page retains an Open in App retry button and offers Open in Web only when `web-url` exists. It never automatically switches to the browser after attempting an app. If there is a `web-url` but no `app-url`, the HTTPS destination opens directly and the link page (including any hint) is skipped.
 - The link page shows a copyable Hint box only when the link includes a non-blank hint.
 - Generated links are not saved by App Hopper. URL fragments are not sent in hosting HTTP requests, but are not encrypted: the full link may be visible to its recipients, messenger, browser history, or extensions.
 - App Hopper does not detect whether an app is installed, read email or notes, grant access, verify a sender, or verify arbitrary app-handler actions. Use trusted destinations. Never publish private content merely to create a fallback.

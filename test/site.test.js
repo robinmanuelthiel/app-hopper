@@ -9,28 +9,24 @@ const base = new URL('https://example.github.io/app-hopper/');
 const site = new URL('../site/', import.meta.url);
 const html = path => readFile(new URL(path, site), 'utf8');
 
-test('pages show privacy points once and retain footer navigation to the imprint', async () => {
+test('pages retain their privacy notes and the Meadow pages share footer navigation', async () => {
   for (const page of pages) {
     const source = await html(page);
     const body = source.match(/<body\b[^>]*>([\s\S]*?)<\/body>/)?.[1];
     const footer = source.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1];
     assert.ok(footer, `${page}: missing footer`);
-    const privacy = page === 'index.html'
-      ? source.match(/<ul class="privacy-note"[^>]*>([\s\S]*?)<\/ul>/)?.[1]
-      : footer;
-    assert.ok(privacy, `${page}: missing privacy points`);
-    const points = page === 'index.html'
-      ? ['No sign-up', 'No tracking', 'No stored links']
-      : ['No tracking', 'No stored links', 'Just your browser'];
-    for (const point of points) {
-      assert.ok(privacy.includes(point), `${page}: missing privacy point`);
-      assert.equal(body.split(point).length - 1, 1, `${page}: duplicate privacy point`);
-    }
     if (page === 'index.html') {
+      const privacy = source.match(/<ul class="privacy-note" role="list" aria-label="Privacy features">([\s\S]*?)<\/ul>/)?.[1];
+      assert.ok(privacy);
+      const points = ['No sign-up', 'No tracking', 'No stored links'];
       assert.deepEqual([...privacy.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(match => match[1]), points);
-      assert.doesNotMatch(body, /Just your browser/);
-      assert.doesNotMatch(footer, /No sign-up|No tracking|No stored links/);
-      assert.match(source, /<ul class="privacy-note" role="list" aria-label="Privacy features">/);
+      for (const point of points) assert.equal(body.split(point).length - 1, 1);
+    }
+    if (page === 'imprint.html') {
+      for (const point of ['No tracking', 'No stored links', 'Just your browser']) assert.ok(footer.includes(point));
+    } else {
+      assert.deepEqual([...footer.matchAll(/<a\b[^>]*>([^<]+)<\/a>/g)].map(match => match[1]), ['Privacy', 'Imprint']);
+      assert.match(footer, /href="https:\/\/github\.com\/robinmanuelthiel\/app-hopper#privacy"/);
     }
     assert.doesNotMatch(source, /A small tool for a smoother internet\.|class="trust-row"/);
     const imprint = footer.match(/href="([^"]+)"[^>]*>Imprint<\/a>/)?.[1];
@@ -42,15 +38,15 @@ test('pages show privacy points once and retain footer navigation to the imprint
 test('the homepage explains app-first opening with a user-chosen browser fallback', async () => {
   const source = await html('index.html');
   const headline = source.match(/<h1 id="generator-title">([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]+>/g, '');
-  assert.equal(headline, 'One link. To the app or the web.');
+  assert.equal(headline, 'One link. Open in the app or your browser.');
   assert.ok(source.includes(`<title>App Hopper · ${headline}</title>`));
   const intro = source.match(/<div class="intro">([\s\S]*?)<\/div>/)?.[1];
   const lead = intro.match(/<p class="lead">([\s\S]*?)<\/p>/)?.[1];
-  assert.match(lead, /Share one link to an email, task, or file/);
-  assert.match(lead, /tries the app first.*If the link includes a web version, you can choose <strong>Open in Web<\/strong>/);
-  assert.doesNotMatch(lead, /agent/i);
+  assert.match(lead, /Combine the app and web links for an email, task, or file into <strong>one link<\/strong>/);
+  assert.match(lead, /tries to <strong>open the app first<\/strong>.*you can choose to open it <strong>in your browser<\/strong>/);
   assert.match(intro, /href="\.\/teach\/"/);
-  assert.ok(intro.indexOf('class="privacy-note"') > intro.indexOf('class="lead"'), 'Privacy notes should follow the introduction');
+  assert.match(source, /<ul class="privacy-note"[^>]*>[^]*?<\/ul>\s*<\/form>/);
+  assert.match(source, /Anyone with the link can read its details, so keep secrets out/);
   assert.doesNotMatch(intro, /automatically redirect|fully private/i);
 });
 
@@ -60,8 +56,9 @@ test('headline strokes are decorative rather than part of the accessible heading
   const decorations = [...headline.matchAll(/<svg\b([^>]*)>([\s\S]*?)<\/svg>/g)];
   assert.equal(decorations.length, 1);
   assert.match(headline, /<span class="headline-green">app<\/span>/);
-  assert.match(headline, /<em class="headline-emphasis marked-word">or<svg/);
-  assert.match(headline, /<\/em> the <span class="headline-green">web<\/span>\./);
+  assert.match(headline, /<em class="headline-emphasis">One link\.<\/em>/);
+  assert.match(headline, /<span class="marked-word">or<svg/);
+  assert.match(headline, /<span class="headline-green">browser<\/span>\./);
   assert.equal([...decorations[0][2].matchAll(/<path\b/g)].length, 2);
   for (const [, attributes, content] of decorations) {
     assert.match(attributes, /aria-hidden="true"/);
@@ -83,11 +80,11 @@ test('the agent use case has a short summary and a closed Why disclosure beside 
   const source = await html('index.html');
   const summary = source.match(/<h2 id="agent-title">Built for AI Agents\.<\/h2>\s*<p>([^<]*)<\/p>/)?.[1];
   assert.ok(summary);
-  assert.match(summary, /without knowing which apps you have installed.*Ask yours to use App Hopper/);
+  assert.match(summary, /Agents can share one link with you without knowing which apps you have installed/);
   assert.doesNotMatch(summary, /Outlook/);
   const actions = source.match(/<div class="agent-actions">([\s\S]*?)<\/details>/)?.[1];
   assert.ok(actions);
-  assert.match(actions, /class="button outline teach-link" href="\.\/teach\/"/);
+  assert.match(actions, /class="button [^"]*\bteach-link" href="\.\/teach\/"/);
   assert.match(actions, /<details id="agent-why" class="agent-why">\s*<summary>Why\?<\/summary>/);
   assert.match(actions, /doesn’t switch to the browser automatically/);
   assert.match(actions, /link to an email.*open it in Outlook.*computer without Outlook.*Open in Web.*same email.*if your agent included its web address/);
@@ -100,7 +97,8 @@ test('public try-it links open the same-item launch page with meaningful hints a
   const section = source.match(/<section class="examples"[\s\S]*?<\/section>/)?.[0];
   assert.ok(section);
   assert.equal([...source.matchAll(/<section class="examples"/g)].length, 1);
-  assert.ok(source.indexOf(section) > source.indexOf('id="result"'), 'Examples follow the form in reading order');
+  assert.ok(source.indexOf(section) > source.indexOf("</form>"));
+  assert.doesNotMatch(source, /<dialog[^>]*id="examples"/);
   assert.doesNotMatch(source, /Link page opens\./);
   const expected = [
     ['spotify', 'Spotify link', {
@@ -129,7 +127,7 @@ test('public try-it links open the same-item launch page with meaningful hints a
     }],
   ];
   assert.doesNotMatch(section, /ms-word|calibre|download|<p\b/);
-  const anchors = [...section.matchAll(/<a href="([^"]+)" target="_blank" rel="noopener noreferrer">([^<]+) /g)];
+  const anchors = [...section.matchAll(/<a href="([^"]+)" target="_blank" rel="noopener noreferrer">([^<]+)<\/a>/g)];
   assert.equal(anchors.length, expected.length);
   for (const [index, [, href, label]] of anchors.entries()) {
     const [id, expectedLabel, expectedInput] = expected[index];
@@ -167,14 +165,14 @@ test('the compact launcher exposes the imprint through its details dialog', asyn
   const source = await html('index.html');
   const dialog = source.match(/<dialog id="link-details"[\s\S]*?<\/dialog>/)?.[0];
   assert.ok(dialog);
-  assert.match(dialog, /<a href="\.\/imprint\.html">Imprint<\/a>/);
+  assert.match(dialog, /<a href="\.\/imprint\.html"[^>]*>Imprint<\/a>/);
   assert.match(source, /<button id="show-details"[^>]*>Link details &amp; safety<\/button>/);
 });
 
-test('the imprint and its public contact information need no JavaScript or external assets', async () => {
+test('the imprint keeps its contact information in HTML and only loads the local theme script', async () => {
   const source = await html('imprint.html');
   assert.match(source, /<h1\b[^>]*>Imprint<\/h1>/);
-  assert.doesNotMatch(source, /<script\b/i);
+  assert.deepEqual([...source.matchAll(/<script\b[^>]*>/gi)].map(match => match[0]), ['<script type="module" src="./src/theme.js">']);
   assert.match(source, /default-src 'none'/);
   for (const image of ['imprint.png', 'contact.png']) {
     assert.match(source, new RegExp(`<img[^>]+src="\\./assets/${image.replace('.', '\\.')}"[^>]+alt="[^"]{20,}"`));
@@ -212,12 +210,15 @@ test('Teach explains the agent use case directly below its title without typogra
   const introduction = source.match(/<h1 id="teach-title">[^<]*<em>agent\.<\/em><\/h1>\s*<p class="lead">([^<]+)<\/p>/)?.[1];
   assert.ok(introduction, 'The rationale should be visible directly below the title');
   for (const point of ['Outlook', 'work computer', 'computer without Outlook', 'one App Hopper link', 'Open in Web', 'same email']) assert.ok(introduction.includes(point));
-  assert.match(source, /When you mention an email, task, note, or file.*https:\/\/hopinto\.app\/agent\/SKILL\.md/);
-  assert.match(source, /does not detect installed apps or redirect to the web automatically/);
+  assert.match(source, /Whenever you link me to a specific item in an app.*https:\/\/hopinto\.app\/agent\/SKILL\.md/);
+  assert.match(source, /never switches to it after an app attempt/);
+  assert.match(source, /A web-only link opens directly in your browser/);
   assert.doesNotMatch(source, /[\u2010-\u2015\u2212\ufe58\ufe63\uff0d]/u);
   const skill = await readFile(new URL('agent/SKILL.md', site), 'utf8');
   assert.doesNotMatch(skill, /[\u2010-\u2015\u2212\ufe58\ufe63\uff0d]/u);
-  assert.match(skill, /When you mention an email.*one App Hopper link/);
+  assert.match(skill, /^description: Use App Hopper by default whenever you include a link to a specific item in an app.*web-only.*Skip ordinary websites/m);
+  assert.match(skill, /A mention alone does not require a link/);
+  assert.match(source, /persistent instructions .*Custom Instructions or AGENTS.md/);
   assert.match(skill, /include the HTTPS link to the same item whenever available/);
   assert.match(skill, /Do not fabricate an unknown native URL/);
   assert.match(skill, /No code, script, or tool execution is needed/);
@@ -252,8 +253,13 @@ test('static social metadata uses one canonical public preview, independent of l
   assert.equal(metadata['og:image:type'], 'image/png');
   assert.equal(metadata['og:image:width'], '1200');
   assert.equal(metadata['og:image:height'], '630');
-  for (const key of ['og:title', 'twitter:title']) assert.equal(metadata[key], head.match(/<title>([^<]+)<\/title>/)[1]);
-  for (const key of ['og:description', 'twitter:description', 'og:image:alt', 'twitter:image:alt']) assert.ok(metadata[key].length > 40);
+  const artwork = await readFile(new URL('../scripts/social-preview.html', import.meta.url), 'utf8');
+  const artworkHeadline = artwork.match(/<h1>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]+>/g, '');
+  assert.equal(artworkHeadline, 'One link. Open in the app or your browser.');
+  for (const key of ['og:title', 'twitter:title']) assert.equal(metadata[key], `App Hopper · ${artworkHeadline}`);
+  const artworkDescription = artwork.match(/<p class="description">([\s\S]*?)<\/p>/)?.[1].replace(/<[^>]+>/g, '');
+  for (const key of ['og:description', 'twitter:description']) assert.equal(metadata[key], artworkDescription);
+  for (const key of ['og:image:alt', 'twitter:image:alt']) assert.equal(metadata[key], `App Hopper. ${artworkHeadline} ${artworkDescription}`);
   const social = tags.filter(([, key]) => /^(og:|twitter:)/.test(key));
   assert.equal(new Set(social.map(([, key]) => key)).size, social.length);
   for (const [, , value] of social) assert.doesNotMatch(value, /#|app-url|web-url|hint=|hoptino\.app|github\.io/);
@@ -271,7 +277,7 @@ test('shared headers use a decorative local GitHub mark without changing source 
     const link = source.match(/<a class="source-link"[^>]*>[\s\S]*?<\/a>/)[0];
     assert.match(link, /href="https:\/\/github\.com\/robinmanuelthiel\/app-hopper"/);
     assert.match(link, /<svg class="github-icon"[^>]*fill="currentColor"[^>]*aria-hidden="true"[^>]*focusable="false">/);
-    assert.match(link, /<\/svg>View source/);
+    assert.match(link, /\bView source\b/);
     assert.doesNotMatch(link, /<title|<image|<use/);
   }
 });

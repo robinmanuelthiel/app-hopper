@@ -22,7 +22,7 @@ function resizeCard(update) {
   generatorCard.classList.remove('resizing');
   update();
   const after = generatorCard.getBoundingClientRect().height;
-  if (!before || reducedMotion.matches || Math.abs(after - before) < 1) return;
+  if (!before || reducedMotion.matches || document.documentElement.classList.contains('still') || Math.abs(after - before) < 1) return;
 
   generatorCard.classList.add('resizing');
   const animation = generatorCard.animate(
@@ -54,6 +54,7 @@ for (const template of TEMPLATES) {
 }
 
 function clearResult() {
+  form.hidden = false;
   $('result').hidden = true;
   $('generated-url').value = '';
   $('preview-link').removeAttribute('href');
@@ -137,6 +138,11 @@ function render() {
     return;
   }
 
+  if (!link['app-url'] && link['web-url']) {
+    window.location.replace(link['web-url']);
+    return;
+  }
+
   launcher.hidden = false;
   document.body.classList.add('launch-mode');
   document.title = 'Your next hop · App Hopper';
@@ -144,7 +150,7 @@ function render() {
   $('launch-title').title = $('launch-title').textContent;
   $('launch-description').textContent = link['app-url']
     ? link['web-url'] ? 'No app opened? Tap below, or choose Open in Web.' : 'No app opened? Tap Open in App to try again.'
-    : link['web-url'] ? 'Your browser destination is ready when you are.' : 'A little context to help you find your way.';
+    : 'A little context to help you find your way.';
 
   if (link['app-url']) {
     $('app-link').href = link['app-url'];
@@ -181,15 +187,21 @@ form.addEventListener('submit', event => {
     const value = createLink(window.location.href, templateInput(selectedTemplate, Object.fromEntries(new FormData(form))));
     $('generated-url').value = value;
     $('preview-link').href = value;
+    form.hidden = true;
     $('result').hidden = false;
     $('copy-status').textContent = '';
-    $('generated-url').focus();
+    $('generated-url').focus({preventScroll: true});
     $('generated-url').select();
     $('generated-url').scrollLeft = 0;
   } catch (error) {
     $('result').hidden = true;
     $('form-error').textContent = error.message;
   }
+});
+
+$('edit-link').addEventListener('click', () => {
+  clearResult();
+  $('template').focus({ preventScroll: true });
 });
 
 form.addEventListener('input', event => {
@@ -252,42 +264,51 @@ $('copy-link').addEventListener('click', async () => {
 });
 
 function hopAway(mark) {
+  if (reducedMotion.matches || document.documentElement.classList.contains('still') || hopperFlight) return;
   const hopper = mark.querySelector('.hopper');
-  if (!hopper) return;
+  if (!hopper || !mark.animate) return;
 
-  // Move the actual hopper out of the tile so only a fresh page can launch it again.
+  const rect = mark.getBoundingClientRect();
+  const style = getComputedStyle(mark);
+  const width = parseFloat(style.width);
+  const height = parseFloat(style.height);
+  const left = rect.left + (rect.width - width) / 2;
+  const top = rect.top + (rect.height - height) / 2;
+  const tilt = style.transform === 'none' ? '' : ' ' + style.transform;
+  const travel = Math.min(360, (window.innerWidth - left - width) * .72);
+  const pose = (x, y) => `translate(${left + x}px, ${top + y}px)`;
+
+  // Keep the tile in place and start the foreground sprite at the exact same pose.
   const flyer = mark.cloneNode(false);
-  flyer.append(hopper);
-  if (reducedMotion.matches || !flyer.animate) return;
-
-  const { left, top, width, height } = mark.getBoundingClientRect();
+  flyer.setAttribute('class', 'hopper-flight');
   flyer.setAttribute('width', width);
   flyer.setAttribute('height', height);
-  const travel = Math.min(360, (window.innerWidth - left - width) * .72);
-  const pose = (progress, y, angle) =>
-    `translate(${left + travel * progress}px, ${y}px) rotate(${angle}deg)`;
-  flyer.classList.add('hopper-flight');
+  flyer.append(hopper);
   document.body.append(flyer);
   const flight = flyer.animate([
-    { transform: pose(0, top, 0), easing: 'ease-out' },
-    { transform: pose(0, top + 4, -5) + ' scale(1.12, .7)', offset: .1, easing: 'ease-in' },
-    { transform: pose(.08, top - 20, -25) + ' scale(.95, 1.1)', offset: .17 },
-    { transform: pose(.23, -width * 1.5, -30), offset: .28 },
-    { transform: pose(.4, -width * 1.5, 15), offset: .4, easing: 'cubic-bezier(.35, 0, .7, .35)' },
-    { transform: pose(1, window.innerHeight + width, 375) },
+    { transform: pose(0, 0) + tilt + ' scale(1, 1)', easing: 'ease-out' },
+    { transform: pose(0, height * .15) + tilt + ' scale(1.1, .64)', offset: .17, easing: 'ease-in' },
+    { transform: pose(travel * .05, -height * .32) + ' rotate(-22deg) scale(.93, 1.08)', offset: .24, easing: 'ease-out' },
+    { transform: pose(travel * .36, -Math.min(top + height * .16, height * 1.7)) + ' rotate(9deg)', offset: .47, easing: 'ease-in' },
+    { transform: pose(travel, window.innerHeight - top + height) + ' rotate(375deg)' },
   ], { duration: 1450, fill: 'forwards' });
   hopperFlight = flight;
-  flight.onfinish = flight.oncancel = () => {
+  flight.onfinish = () => {
     flyer.remove();
-    if (hopperFlight === flight) hopperFlight = null;
+    hopperFlight = null;
   };
+  flight.oncancel = () => {
+    mark.append(hopper);
+    flyer.remove();
+    hopperFlight = null;
+    mark.closest('button')?.removeAttribute('aria-disabled');
+  };
+  return flight;
 }
 
 const launchHop = $('launch-hop');
 launchHop.addEventListener('click', () => {
-  if (launchHop.getAttribute('aria-disabled') === 'true') return;
-  hopAway(launchHop.querySelector('svg'));
-  launchHop.setAttribute('aria-disabled', 'true');
+  if (hopAway(launchHop.querySelector('svg'))) launchHop.setAttribute('aria-disabled', 'true');
 });
 
 for (const button of document.querySelectorAll('[data-home]')) {
@@ -298,7 +319,7 @@ for (const button of document.querySelectorAll('[data-home]')) {
       hopAway(button.querySelector('.brand-mark'));
       return;
     }
-    history.replaceState(null, '', window.location.pathname);
+    history.replaceState(history.state, '', window.location.pathname + window.location.search);
     render();
   });
 }
