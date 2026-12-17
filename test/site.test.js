@@ -81,7 +81,7 @@ test('the generator card has one descriptive heading followed by a non-heading s
 
 test('the agent use case has a short summary and a closed Why disclosure beside the Teach link', async () => {
   const source = await html('index.html');
-  assert.match(source, /Your agent sends one link to an email.*Outlook on one computer.*browser on another/);
+  assert.match(source, /Say your agent sends you a link to an email.*Outlook on one computer.*browser on another/);
   const actions = source.match(/<div class="agent-actions">([\s\S]*?)<\/details>/)?.[1];
   assert.ok(actions);
   assert.match(actions, /class="button outline teach-link" href="\.\/teach\/"/);
