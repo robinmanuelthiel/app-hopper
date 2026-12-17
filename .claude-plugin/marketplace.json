@@ -1,0 +1,12 @@
+{
+  "name": "app-hopper",
+  "description": "App Hopper link-building skills for native apps and browser fallbacks.",
+  "owner": { "name": "Robin-Manuel Thiel" },
+  "plugins": [
+    {
+      "name": "app-hopper",
+      "source": "./",
+      "description": "Create shareable native-app links, web fallbacks, and helpful hints."
+    }
+  ]
+}

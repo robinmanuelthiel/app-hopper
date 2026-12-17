@@ -50,9 +50,17 @@ test('hint text stays literal, including HTML-like content', () => {
   assert.equal(parseLink(new URL(createLink(BASE, { hint })).hash).hint, hint);
 });
 
-test('unsupported, executable, local-file, and protocol-relative URLs are rejected', () => {
-  for (const value of ['javascript:alert(1)', 'data:text/html,test', 'file:///etc/passwd', 'vbscript:msgbox(1)', 'https://example.com', 'intent://anything', '//example.com', 'not a URL']) {
+test('executable, local-file, browser, web, and protocol-relative app URLs are rejected', () => {
+  for (const value of ['javascript:alert(1)', 'data:text/html,test', 'file:///etc/passwd', 'vbscript:msgbox(1)', 'https://example.com', 'blob:https://example.com/id', 'chrome://settings', 'view-source:https://example.com', 'shell:AppsFolder', 'powershell:test', '//example.com', 'not a URL']) {
     assert.throws(() => validateLink({ 'app-url': value }));
+  }
+});
+
+test('unknown native app schemes work without a registry entry', () => {
+  for (const value of ['myapp://open/item/123', 'new-app+beta.v2:open?item=42', 'tel:+41123456789', 'intent://open/#Intent;scheme=example;end']) {
+    const generated = new URL(createLink(BASE, { 'app-url': value }));
+    assert.equal(parseLink(generated.hash)['app-url'], value);
+    assert.equal(appName(value), new URL(value).protocol.slice(0, -1));
   }
 });
 

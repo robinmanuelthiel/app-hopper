@@ -11,6 +11,12 @@ const FIELDS = ['app-url', 'web-url', 'hint'];
 const MAX_URL = 16384;
 const MAX_HINT = 2000;
 const MAX_FRAGMENT = 120000;
+const BLOCKED_SCHEMES = new Set([
+  'https:', 'http:', 'javascript:', 'data:', 'vbscript:', 'file:', 'filesystem:',
+  'blob:', 'about:', 'chrome:', 'chrome-extension:', 'chrome-untrusted:', 'edge:',
+  'devtools:', 'resource:', 'view-source:', 'content:', 'ftp:', 'ftps:', 'ws:', 'wss:',
+  'shell:', 'powershell:', 'ms-msdt:',
+]);
 
 function validateUrl(value, field) {
   if (value.length > MAX_URL) throw new Error(`${field} is too long.`);
@@ -26,8 +32,8 @@ function validateUrl(value, field) {
       throw new Error('Web URL must be an HTTPS address without embedded credentials.');
     }
   } else {
-    if (!Object.hasOwn(APP_SCHEMES, url.protocol)) {
-      throw new Error('Unsupported app scheme. Supported: obsidian, ms-outlook, message, mailto, notion, applenotes.');
+    if (BLOCKED_SCHEMES.has(url.protocol)) {
+      throw new Error('Use a native app scheme here, not a web, executable, file, or browser-internal URL. Put HTTPS links in Web URL.');
     }
     // Shared Obsidian links should open notes, not create, modify, or remove them.
     if (url.protocol === 'obsidian:' && (url.hostname !== 'open' || !['', '/'].includes(url.pathname))) {
@@ -69,5 +75,6 @@ export function parseLink(hash) {
 }
 
 export function appName(value) {
-  return APP_SCHEMES[new URL(value).protocol];
+  const scheme = new URL(value).protocol;
+  return APP_SCHEMES[scheme] ?? scheme.slice(0, -1);
 }

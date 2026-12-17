@@ -1,0 +1,69 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { TEMPLATES, getTemplate, templateInput } from '../site/src/templates.js';
+import { createLink, parseLink } from '../site/src/links.js';
+import { SKILL_TEXT } from '../site/src/skill-content.js';
+
+const BASE = 'https://example.github.io/app-hopper/';
+
+test('Generic is the default and accepts a custom native scheme', () => {
+  assert.equal(TEMPLATES[0].id, 'generic');
+  const input = { 'app-url': 'future-app://open/42', 'web-url': 'https://example.com/42' };
+  assert.equal(templateInput('generic', input)['app-url'], input['app-url']);
+  assert.equal(templateInput('generic', { hint: 'Find it manually' }).hint, 'Find it manually');
+});
+
+test('every contributed template has complete form fields and a valid, round-tripping example', () => {
+  const ids = new Set();
+  for (const template of TEMPLATES) {
+    assert.match(template.id, /^[a-z][a-z0-9-]*$/);
+    assert.ok(!ids.has(template.id), `Duplicate template: ${template.id}`);
+    ids.add(template.id);
+    assert.deepEqual(Object.keys(template.fields).sort(), ['app-url', 'hint', 'web-url']);
+    for (const field of Object.values(template.fields)) assert.equal(typeof field.enabled, 'boolean');
+    assert.ok(template.name && template.description && template.guidance.length);
+    const example = templateInput(template.id, template.example);
+    const url = new URL(createLink(BASE, example));
+    assert.equal(url.search, '');
+    assert.deepEqual(parseLink(url.hash), example);
+    assert.ok(!url.hash.includes('template='));
+  }
+});
+
+test('Obsidian excludes web fallbacks, while Generic still supports independently published notes', () => {
+  const example = getTemplate('obsidian').example;
+  assert.equal(getTemplate('obsidian').fields['web-url'].enabled, false);
+  assert.equal(templateInput('obsidian', example)['web-url'], '');
+  const input = { ...example, 'web-url': 'https://example.com/published-note' };
+  assert.throws(() => templateInput('obsidian', input), /does not use web-url/);
+  assert.equal(templateInput('generic', input)['web-url'], input['web-url']);
+});
+
+test('specialized templates reject the wrong app without restricting web-only Outlook links', () => {
+  assert.throws(() => templateInput('obsidian', { 'app-url': 'ms-outlook://emails/message/open?restID=example' }), /choose Generic/);
+  assert.throws(() => templateInput('outlook', { 'app-url': 'myapp://open/42' }), /choose Generic/);
+  assert.equal(templateInput('outlook', { 'web-url': 'https://outlook.office.com/mail/' })['web-url'], 'https://outlook.office.com/mail/');
+  assert.throws(() => getTemplate('not-a-template'), /Unknown template/);
+});
+
+test('the installed and website skills are identical and their example links match the catalog', async () => {
+  const installed = await readFile(new URL('../skills/app-hopper/SKILL.md', import.meta.url), 'utf8');
+  const download = await readFile(new URL('../site/agent/SKILL.md', import.meta.url), 'utf8');
+  assert.equal(SKILL_TEXT, installed);
+  assert.equal(download, installed);
+  for (const template of TEMPLATES) {
+    const example = createLink('https://robinmanuelthiel.github.io/app-hopper/', template.example);
+    assert.ok(installed.includes(example), `Missing skill example for ${template.id}`);
+  }
+});
+
+test('plugin package versions agree and marketplace points to the real plugin', async () => {
+  const json = async path => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
+  const plugin = await json('../.claude-plugin/plugin.json');
+  const marketplace = await json('../.claude-plugin/marketplace.json');
+  const pkg = await json('../package.json');
+  assert.equal(plugin.version, pkg.version);
+  assert.equal(marketplace.plugins[0].name, plugin.name);
+  assert.equal(marketplace.plugins[0].source, './');
+});

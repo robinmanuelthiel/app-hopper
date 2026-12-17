@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Teach your agent to build App Hopper links. Install the Claude Code plugin, sync with Skillshare, or download the portable agent skill.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f5f6ef">
+  <title>Teach your agent · App Hopper</title>
+  <link rel="icon" href="../assets/grasshopper.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <script type="module" src="../src/teach.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="wordmark" href="../" aria-label="App Hopper home"><img src="../assets/grasshopper.svg" alt="" width="38" height="38"><span>app hopper<span class="brand-dot">.</span></span></a>
+    <a class="source-link" href="https://github.com/robinmanuelthiel/app-hopper" rel="noopener noreferrer">View source ↗</a>
+  </header>
+  <main>
+    <section class="teach-section" aria-labelledby="teach-title">
+      <p class="eyebrow">SMALL SKILL. USEFUL HOPS.</p>
+      <h1 id="teach-title">Teach your <em>agent.</em></h1>
+      <p class="lead">Let your assistant create app links for you. One portable skill explains the URL format and every template—no API keys, mailbox access, or backend.</p>
+      <div class="card">
+        <h2>Try asking</h2>
+        <p>After installing, ask: “Use App Hopper to make a link to the Ideas note in my Demo Obsidian vault. Include the note path as a hint.” Supply real destinations when you want real links.</p>
+        <p>Agents encode <code>app-url</code>, <code>web-url</code>, and <code>hint</code> after <code>#</code>. Templates are creation helpers, not extra URL parameters. At least one field is required.</p>
+      </div>
+      <div class="card">
+        <h2>Claude Code</h2>
+        <p>Add this repository as a marketplace and install its skill-only plugin in Claude Code:</p>
+        <pre><code>/plugin marketplace add robinmanuelthiel/app-hopper
+/plugin install app-hopper@app-hopper</code></pre>
+        <p>For automatic updates, open <code>/plugin</code> → <strong>Marketplaces</strong> → <strong>app-hopper</strong> and enable auto-update. Third-party marketplaces do not enable it by default. Updated skills load next session, or with <code>/reload-plugins</code>.</p>
+        <p>Invoke the skill explicitly with <code>/app-hopper:app-hopper</code>, or just ask for an App Hopper link.</p>
+        <details><summary>Manual update</summary><pre><code>claude plugin marketplace update app-hopper
+claude plugin update app-hopper@app-hopper</code></pre></details>
+        <p><a href="https://code.claude.com/docs/en/plugins/install#keep-plugins-updated" rel="noopener noreferrer">Claude Code installation and updates ↗</a></p>
+      </div>
+      <div class="card">
+        <h2>Skillshare · multiple agents</h2>
+        <p>Install the standard skill from GitHub, then distribute it to your already-configured targets:</p>
+        <pre><code>skillshare install robinmanuelthiel/app-hopper -s app-hopper -g
+skillshare sync -g</code></pre>
+        <p>Keep the upstream source, not a pinned release or a copied file. To get the latest version:</p>
+        <pre><code>skillshare update app-hopper -g
+skillshare sync -g</code></pre>
+        <p>Skillshare does not schedule updates on installation. Use its update workflow or your own approved automation. Sync alone does not fetch changes. Existing target filters still apply.</p>
+        <details><summary>Manage the whole Claude plugin through Skillshare instead</summary><pre><code>skillshare plugin discover robinmanuelthiel/app-hopper -g --json
+skillshare plugin add robinmanuelthiel/app-hopper --plugin app-hopper --name app-hopper --target claude -g --dry-run
+# Review the preview, then run the add command without --dry-run.
+skillshare plugin update app-hopper -g</code></pre><p>Choose either native Claude installation or Skillshare plugin management; do not install the same plugin twice.</p></details>
+      </div>
+      <div class="card">
+        <h2>Claude web/desktop &amp; other agents</h2>
+        <p>For Claude’s skill upload interface, download the ZIP below and upload it as a custom skill in <a href="https://claude.ai/customize/skills" rel="noopener noreferrer">Customize → Skills</a> (or Plugins &amp; skills, depending on your interface). Enable it afterward. Availability depends on your account and organization policy.</p>
+        <p>A ZIP upload is a snapshot: re-upload to update it. For another Agent Skills-compatible tool, place the <code>app-hopper/</code> folder containing <code>SKILL.md</code> in that tool’s skill directory. A repository URL alone does not enable automatic updates in every client.</p>
+        <div class="teach-actions"><a class="button primary" href="../agent/app-hopper-skill.zip" download>Download skill ZIP</a><a class="button secondary" href="../agent/SKILL.md" download="SKILL.md">Download SKILL.md</a></div>
+        <p><a href="https://support.claude.com/en/articles/12512180-using-skills-in-claude" rel="noopener noreferrer">Claude custom skill instructions ↗</a></p>
+      </div>
+      <div class="card">
+        <div class="card-heading"><h2>The complete skill</h2><button class="button secondary" id="copy-skill" type="button" disabled>Copy skill</button></div>
+        <p>Read before installing. This is the same file shipped in the plugin and ZIP, including Generic, Obsidian, and Outlook examples. It has no hooks, executables, or MCP servers.</p>
+        <p id="skill-status" class="field-help" role="status"></p>
+        <pre class="skill-source" id="skill-source" tabindex="0" aria-label="Complete agent skill"><code id="skill-content">Enable JavaScript to view the skill here, or download SKILL.md above.</code></pre>
+      </div>
+      <a class="back-link" href="../">← Make a link</a>
+    </section>
+  </main>
+  <footer><span>A small tool for a smoother internet.</span><a href="https://github.com/robinmanuelthiel/app-hopper#add-a-template" rel="noopener noreferrer">Add a template ↗</a></footer>
+</body>
+</html>

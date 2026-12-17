@@ -1,11 +1,55 @@
 import { appName, createLink, parseLink } from './links.js';
+import { TEMPLATES, getTemplate, templateInput } from './templates.js';
 
 const $ = id => document.getElementById(id);
 const generator = $('generator');
 const launcher = $('launcher');
 const form = $('link-form');
+const drafts = new Map();
+let selectedTemplate = 'generic';
+
+for (const template of TEMPLATES) {
+  const option = document.createElement('option');
+  option.value = template.id;
+  option.textContent = template.name;
+  $('template').append(option);
+}
+
+function clearResult() {
+  $('result').hidden = true;
+  $('generated-url').value = '';
+  $('preview-link').removeAttribute('href');
+  $('form-error').textContent = '';
+}
+
+function showTemplate() {
+  const template = getTemplate(selectedTemplate);
+  $('template').value = template.id;
+  $('template-description').textContent = template.description;
+  for (const [key, field] of Object.entries(template.fields)) {
+    const input = $(key === 'hint' ? 'hint-input' : key);
+    input.disabled = !field.enabled;
+    input.placeholder = field.placeholder;
+    $(key === 'app-url' ? 'app-help' : key === 'web-url' ? 'web-help' : 'hint-help').textContent = field.help ?? '';
+    input.value = field.enabled ? drafts.get(template.id)?.[key] ?? '' : '';
+  }
+  clearResult();
+}
+
+$('template').addEventListener('change', () => {
+  drafts.set(selectedTemplate, Object.fromEntries(new FormData(form)));
+  selectedTemplate = $('template').value;
+  showTemplate();
+});
+
+$('use-example').addEventListener('click', () => {
+  drafts.set(selectedTemplate, getTemplate(selectedTemplate).example);
+  showTemplate();
+});
 
 function reset() {
+  document.body.classList.remove('launch-mode');
+  if ($('link-details').open) $('link-details').close();
   generator.hidden = true;
   launcher.hidden = true;
   $('invalid').hidden = true;
@@ -13,6 +57,7 @@ function reset() {
   $('web-link').hidden = true;
   $('hint-panel').hidden = true;
   $('destination-panel').hidden = true;
+  $('web-destination-panel').hidden = true;
   $('app-link').removeAttribute('href');
   $('web-link').removeAttribute('href');
 }
@@ -36,10 +81,11 @@ function render() {
   }
 
   launcher.hidden = false;
+  document.body.classList.add('launch-mode');
   document.title = 'Your next hop · App Hopper';
   $('launch-title').textContent = link['app-url'] ? `Opening ${appName(link['app-url'])}…` : 'Your next hop.';
   $('launch-description').textContent = link['app-url']
-    ? 'Your browser may ask for permission. If nothing happens, try the button below or open this page in your usual browser.'
+    ? 'No app opened? Tap below, or try your usual browser.'
     : link['web-url'] ? 'Your browser destination is ready when you are.' : 'A little context to help you find your way.';
 
   if (link['app-url']) {
@@ -74,7 +120,7 @@ form.addEventListener('submit', event => {
   event.preventDefault();
   $('form-error').textContent = '';
   try {
-    const value = createLink(window.location.href, Object.fromEntries(new FormData(form)));
+    const value = createLink(window.location.href, templateInput(selectedTemplate, Object.fromEntries(new FormData(form))));
     $('generated-url').value = value;
     $('preview-link').href = value;
     $('result').hidden = false;
@@ -87,10 +133,10 @@ form.addEventListener('submit', event => {
   }
 });
 
-form.addEventListener('input', () => {
-  $('result').hidden = true;
-  $('form-error').textContent = '';
-});
+form.addEventListener('input', clearResult);
+
+$('show-details').addEventListener('click', () => $('link-details').showModal());
+$('close-details').addEventListener('click', () => $('link-details').close());
 
 $('copy-link').addEventListener('click', async () => {
   try {
@@ -112,4 +158,5 @@ for (const button of document.querySelectorAll('[data-home]')) {
 }
 
 window.addEventListener('hashchange', render);
+showTemplate();
 render();
