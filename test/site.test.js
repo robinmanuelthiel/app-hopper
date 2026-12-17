@@ -46,8 +46,8 @@ test('the homepage explains app-first opening with a user-chosen browser fallbac
   assert.ok(source.includes(`<title>App Hopper · ${headline}</title>`));
   const intro = source.match(/<div class="intro">([\s\S]*?)<\/div>/)?.[1];
   const lead = intro.match(/<p class="lead">([\s\S]*?)<\/p>/)?.[1];
-  assert.match(lead, /app and web links for an email, task, or file into one link/);
-  assert.match(lead, /tries to open the app first.*you can open the same item in your browser/);
+  assert.match(lead, /Share one link to an email, task, or file/);
+  assert.match(lead, /tries the app first.*If the link includes a web version, you can choose <strong>Open in Web<\/strong>/);
   assert.doesNotMatch(lead, /agent/i);
   assert.match(intro, /href="\.\/teach\/"/);
   assert.ok(intro.indexOf('class="privacy-note"') > intro.indexOf('class="lead"'), 'Privacy notes should follow the introduction');
@@ -81,13 +81,13 @@ test('the generator card has one descriptive heading followed by a non-heading s
 
 test('the agent use case has a short summary and a closed Why disclosure beside the Teach link', async () => {
   const source = await html('index.html');
-  assert.match(source, /Agents can share one link with you without knowing which apps you have installed/);
+  assert.match(source, /Your agent sends one link to an email.*Outlook on one computer.*browser on another/);
   const actions = source.match(/<div class="agent-actions">([\s\S]*?)<\/details>/)?.[1];
   assert.ok(actions);
   assert.match(actions, /class="button outline teach-link" href="\.\/teach\/"/);
   assert.match(actions, /<details id="agent-why" class="agent-why">\s*<summary>Why\?<\/summary>/);
-  assert.match(actions, /With one App Hopper link/);
-  assert.match(actions, /Outlook on your work computer.*computer without Outlook.*same email/);
+  assert.match(actions, /doesn’t switch to the browser automatically/);
+  assert.match(actions, /computer without Outlook.*web address for the same email.*Open in Web/);
   assert.match(actions, /<button\b[^>]*type="button"[^>]*aria-label="Close explanation"/);
   assert.doesNotMatch(actions, /Show me how/);
 });
@@ -209,7 +209,7 @@ test('Teach explains the agent use case directly below its title without typogra
   const introduction = source.match(/<h1 id="teach-title">[^<]*<em>agent\.<\/em><\/h1>\s*<p class="lead">([^<]+)<\/p>/)?.[1];
   assert.ok(introduction, 'The rationale should be visible directly below the title');
   for (const point of ['Outlook', 'work computer', 'computer without Outlook', 'one App Hopper link', 'Open in Web', 'same email']) assert.ok(introduction.includes(point));
-  assert.match(source, /Whenever you mention an email, task, file, or other item I can open/);
+  assert.match(source, /When you mention an email, task, note, or file.*https:\/\/hopinto\.app\/agent\/SKILL\.md/);
   assert.match(source, /does not detect installed apps or redirect to the web automatically/);
   assert.doesNotMatch(source, /[\u2010-\u2015\u2212\ufe58\ufe63\uff0d]/u);
   const skill = await readFile(new URL('agent/SKILL.md', site), 'utf8');

@@ -25,8 +25,9 @@
       <h1 id="teach-title">Teach your <em>agent.</em></h1>
       <p class="lead">Your agent mentions an email. With one App Hopper link, you can open it in Outlook on your work computer. On a computer without Outlook, choose “Open in Web” and sign in to read the same email.</p>
       <div class="card">
-        <h2>Try asking</h2>
-        <p>“Whenever you mention an email, task, file, or other item I can open, send me one App Hopper link. Include the app and web links to the same item when available. If you only know the web link, use it by itself. Never guess either link.”</p>
+        <div class="card-heading"><h2>Try asking</h2><button class="button secondary" id="copy-prompt" type="button" disabled>Copy prompt</button></div>
+        <p id="agent-prompt" tabindex="-1">When you mention an email, task, note, or file, give me one App Hopper link to that exact item. Follow the instructions at <a href="https://hopinto.app/agent/SKILL.md">https://hopinto.app/agent/SKILL.md</a>. Include the app link and the matching web link when available. Don’t guess either URL.</p>
+        <p id="prompt-status" class="field-help" role="status"></p>
         <p>App Hopper tries the app first. When the link includes a web address, you can choose <strong>Open in Web</strong>. App Hopper does not detect installed apps or redirect to the web automatically. The skill needs no code execution, API keys, or mailbox access.</p>
         <p>Agents construct the URL as text, with <code>app-url</code>, <code>web-url</code>, <code>hint</code>, and optional <code>app-name</code> after <code>#</code>. No script execution is needed. At least one URL or hint is required. A hint adds context to the link; omit it if you have nothing to add. Templates are not extra URL parameters.</p>
       </div>
