@@ -80,13 +80,17 @@ test('the generator card has one descriptive heading followed by a non-heading s
   assert.doesNotMatch(source, /<h[1-6]\b[^>]*>Make your next hop<\/h[1-6]>/);
 });
 
-test('the agent use case is visible above the Teach link without a disclosure', async () => {
+test('the agent use case has a short summary and a closed Why disclosure beside the Teach link', async () => {
   const source = await html('index.html');
-  const section = source.match(/<section class="agent-section" aria-labelledby="agent-title">([\s\S]*?)<\/section>/)?.[1];
-  assert.ok(section);
-  assert.match(section, /<h2 id="agent-title">For AI agents<\/h2>/);
-  assert.match(section, /<p>[^<]*same email in Outlook[^<]*browser on an iPad[^<]*<\/p>\s*<a class="button outline teach-link" href="\.\/teach\/"/);
-  assert.doesNotMatch(source, /agent-why|agent-aside/);
+  assert.match(source, /Agents can share one link without knowing which apps you have/);
+  const actions = source.match(/<div class="agent-actions">([\s\S]*?)<\/details>/)?.[1];
+  assert.ok(actions);
+  assert.match(actions, /class="button outline teach-link" href="\.\/teach\/"/);
+  assert.match(actions, /<details id="agent-why" class="agent-why">\s*<summary>Why\?<\/summary>/);
+  assert.match(actions, /Teach your agent to send one App Hopper link/);
+  assert.match(actions, /same email in Outlook on your computer or in the browser on your iPad/);
+  assert.match(actions, /<button\b[^>]*type="button"[^>]*aria-label="Close explanation"/);
+  assert.doesNotMatch(actions, /Show me how/);
 });
 
 test('public try-it links open the same-item launch page with meaningful hints and no raw URL labels', async () => {

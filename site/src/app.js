@@ -2,6 +2,7 @@ import { appName, createLink, parseLink } from './links.js';
 import { TEMPLATES, getTemplate, templateInput, templateValues } from './templates.js';
 
 const $ = id => document.getElementById(id);
+const agentWhy = $('agent-why');
 const homeTitle = document.title;
 const generator = $('generator');
 const launcher = $('launcher');
@@ -192,6 +193,24 @@ form.addEventListener('submit', event => {
 
 form.addEventListener('input', event => {
   if (event.target !== $('template')) resizeCard(clearResult);
+});
+
+document.addEventListener('click', event => {
+  if (agentWhy.open && !agentWhy.contains(event.target)) {
+    const returnFocus = document.activeElement === document.body || agentWhy.contains(document.activeElement);
+    agentWhy.open = false;
+    if (returnFocus) agentWhy.querySelector('summary').focus();
+  }
+});
+function closeAgentWhy() {
+  agentWhy.open = false;
+  agentWhy.querySelector('summary').focus();
+}
+$('close-agent-why').addEventListener('click', closeAgentWhy);
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || !agentWhy.open) return;
+  event.preventDefault();
+  closeAgentWhy();
 });
 
 $('show-details').addEventListener('click', () => $('link-details').showModal());

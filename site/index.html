@@ -51,8 +51,17 @@
         <ul class="privacy-note" role="list" aria-label="Privacy features"><li>No sign-up</li><li>No tracking</li><li>No stored links</li></ul>
         <section class="agent-section" aria-labelledby="agent-title">
           <h2 id="agent-title">For AI agents</h2>
-          <p>Your agent doesn’t know which apps you have installed. With one App Hopper link, you can open the same email in Outlook on your computer or in your browser on an iPad without Outlook.</p>
-          <a class="button outline teach-link" href="./teach/">Teach your agent <span aria-hidden="true">↗</span></a>
+          <p>Agents can share one link without knowing which apps you have.</p>
+          <div class="agent-actions">
+            <a class="button outline teach-link" href="./teach/">Teach your agent <span aria-hidden="true">↗</span></a>
+            <details id="agent-why" class="agent-why">
+              <summary>Why?</summary>
+              <div class="agent-why-note">
+                <button id="close-agent-why" class="icon-button agent-why-close" type="button" aria-label="Close explanation"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+                <p>Your agent sends you links all the time. Say you have Outlook on your computer but not on your iPad. Teach your agent to send one App Hopper link so you can read the same email in Outlook on your computer or in the browser on your iPad.</p>
+              </div>
+            </details>
+          </div>
         </section>
       </div>
       <div class="card generator-card">
