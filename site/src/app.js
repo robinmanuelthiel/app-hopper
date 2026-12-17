@@ -5,8 +5,38 @@ const $ = id => document.getElementById(id);
 const generator = $('generator');
 const launcher = $('launcher');
 const form = $('link-form');
+const generatorCard = document.querySelector('.generator-card');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const drafts = new Map();
 let selectedTemplate = 'generic';
+let cardAnimation;
+
+function resizeCard(update) {
+  const before = generatorCard.getBoundingClientRect().height;
+  cardAnimation?.cancel();
+  cardAnimation = null;
+  generatorCard.classList.remove('resizing');
+  update();
+  const after = generatorCard.getBoundingClientRect().height;
+  if (!before || reducedMotion.matches || Math.abs(after - before) < 1) return;
+
+  generatorCard.classList.add('resizing');
+  const animation = generatorCard.animate(
+    [{ height: `${before}px` }, { height: `${after}px` }],
+    { duration: 280, easing: 'cubic-bezier(.2, .7, .2, 1)' },
+  );
+  cardAnimation = animation;
+  const cleanup = () => {
+    if (cardAnimation !== animation) return;
+    cardAnimation = null;
+    generatorCard.classList.remove('resizing');
+  };
+  animation.addEventListener('finish', cleanup, { once: true });
+  animation.addEventListener('cancel', cleanup, { once: true });
+}
+
+window.addEventListener('resize', () => cardAnimation?.cancel());
+reducedMotion.addEventListener('change', () => cardAnimation?.cancel());
 
 for (const template of TEMPLATES) {
   const option = document.createElement('option');
@@ -25,20 +55,14 @@ function clearResult() {
 function showTemplate() {
   const template = getTemplate(selectedTemplate);
   $('template').value = template.id;
-  $('template-description').textContent = template.description;
-  $('template-info-title').textContent = template.name;
-  $('template-field-info').replaceChildren();
+  $('template-notice-text').textContent = template.notice ?? '';
+  $('template-notice').hidden = !template.notice;
   for (const [key, field] of Object.entries(template.fields)) {
     const input = $(key === 'hint' ? 'hint-input' : key);
     input.disabled = !field.enabled;
+    input.closest('.field').hidden = !field.enabled;
     input.placeholder = field.placeholder;
-    if (field.help) {
-      const label = document.createElement('dt');
-      label.textContent = key === 'hint' ? 'Hint' : key === 'app-name' ? 'App name' : key === 'app-url' ? 'App URL' : 'Web URL';
-      const help = document.createElement('dd');
-      help.textContent = field.help;
-      $('template-field-info').append(label, help);
-    }
+    $(`${key}-help`).textContent = field.help ?? '';
     input.value = field.enabled ? drafts.get(template.id)?.[key] ?? '' : '';
   }
   clearResult();
@@ -47,20 +71,17 @@ function showTemplate() {
 $('template').addEventListener('change', () => {
   drafts.set(selectedTemplate, Object.fromEntries(new FormData(form)));
   selectedTemplate = $('template').value;
-  showTemplate();
+  resizeCard(showTemplate);
 });
 
 $('use-example').addEventListener('click', () => {
   drafts.set(selectedTemplate, getTemplate(selectedTemplate).example);
-  showTemplate();
-  $('template-details').close();
+  resizeCard(showTemplate);
 });
 
 function reset() {
   document.body.classList.remove('launch-mode');
-  for (const dialog of [$('link-details'), $('template-details')]) {
-    if (dialog.open) dialog.close();
-  }
+  if ($('link-details').open) $('link-details').close();
   $('hint-title').textContent = 'A helpful hint';
   $('hint-copy-status').textContent = '';
   $('copy-hint').setAttribute('aria-label', 'Copy hint');
@@ -150,10 +171,9 @@ form.addEventListener('submit', event => {
   }
 });
 
-form.addEventListener('input', clearResult);
-
-$('template-info').addEventListener('click', () => $('template-details').showModal());
-$('close-template-info').addEventListener('click', () => $('template-details').close());
+form.addEventListener('input', event => {
+  if (event.target !== $('template')) clearResult();
+});
 
 $('show-details').addEventListener('click', () => $('link-details').showModal());
 $('close-details').addEventListener('click', () => $('link-details').close());

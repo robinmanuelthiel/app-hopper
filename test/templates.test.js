@@ -40,6 +40,24 @@ test('Obsidian excludes web fallbacks, while Generic still supports independentl
   assert.equal(templateInput('generic', input)['web-url'], input['web-url']);
 });
 
+test('templates explain visible fields and provide a notice for hidden fields', () => {
+  for (const template of TEMPLATES) {
+    if (template.notice !== undefined) {
+      assert.equal(typeof template.notice, 'string');
+      assert.ok(template.notice.trim());
+    }
+    for (const [key, field] of Object.entries(template.fields)) {
+      if (field.enabled) {
+        assert.equal(typeof field.help, 'string', `${template.id}: missing help for ${key}`);
+        assert.ok(field.help.trim(), `${template.id}: empty help for ${key}`);
+      } else {
+        assert.ok(template.notice, `${template.id}: explain hidden ${key}`);
+        assert.equal(template.example[key], undefined);
+      }
+    }
+  }
+});
+
 test('specialized templates reject the wrong app without restricting web-only Outlook links', () => {
   assert.throws(() => templateInput('obsidian', { 'app-url': 'ms-outlook://emails/message/open?restID=example' }), /choose Generic/);
   assert.throws(() => templateInput('outlook', { 'app-url': 'myapp://open/42' }), /choose Generic/);

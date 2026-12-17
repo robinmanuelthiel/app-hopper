@@ -10,10 +10,10 @@ A tiny, static deep-link bridge with a local URL generator. Turn an app URL into
 
 ## Templates
 
-Start with **Generic**, the default, or choose an app. The info button next to Template contains guidance and a **Fill example** option. The form keeps the same size when switching templates, and each template keeps its own draft; disabled fields never enter generated links.
+Start with **Generic**, the default, or choose an **App template**. Each field has inline guidance; the small **Fill example** link below the app picker fills a fictional example. Yellow notices explain app-specific limitations. Inapplicable fields are hidden and never enter generated links. Each app keeps its own draft, and the card smoothly resizes when switching apps (unless reduced motion is preferred).
 
 - **Generic:** any native app scheme, including unknown/custom schemes; optional app name, web fallback, and hint. Executable, file, web, and browser-internal URLs are blocked in the app field.
-- **Obsidian:** `obsidian://open` with a vault and note path. Web URL is disabled; use only the full vault-relative file path (including `.md`) as the hint, with no extra text. For a note that already has a published web version, use Generic.
+- **Obsidian:** `obsidian://open` with a vault and note path. Web URL is hidden; use only the full vault-relative file path (including `.md`) as the hint, with no extra text. For a note that already has a published web version, use Generic.
 - **Outlook:** a message deep link and an optional existing Outlook web link. The fictional example illustrates the syntax, not universal exact-message support.
 
 Templates are creation aids, not a field in the URL. Existing links keep working, including Generic Obsidian links with an explicitly supplied web fallback.
@@ -120,7 +120,7 @@ For other Agent Skills-compatible tools, install the `skills/app-hopper/` folder
 ## Add a template
 
 1. Add an entry to **`site/src/templates.js`**. No UI rewrite or runtime dependency is needed. Use a unique kebab-case `id`, a `name`, `description`, and `schemes` (`null` for unrestricted native schemes, or a list such as `['mailto:']`).
-2. Define all four `fields`: `app-name`, `app-url`, `web-url`, `hint`. Each needs `enabled` and a `placeholder`; `help` is optional. Set `enabled: false` for inapplicable inputs and omit them from `example` and `patterns`.
+2. Define all four `fields`: `app-name`, `app-url`, `web-url`, `hint`. Each needs `enabled` and a `placeholder`; every enabled field needs concise `help` text, displayed below its input. Set `enabled: false` for inapplicable inputs and omit them from `example` and `patterns`. Add an optional plain-text `notice` for app-specific caveats, rendered as a yellow hint with an exclamation mark. When hiding inputs, use this notice to explain why.
 3. Provide `patterns` explaining the field syntax, `guidance` for agents that does not require code execution, and a valid `example` with fictional destinations. Explain platform/permission limits rather than implying universal app support. Preserve Generic as the first/default entry.
 4. Run `npm run build:resources`. It regenerates the template sections in the canonical skill, the website's downloadable/displayed skill, and the upload ZIP from the same catalog. For general skill-procedure changes, edit only the text outside the generated template block in `skills/app-hopper/SKILL.md`.
 5. Bump the version in **both `package.json` and `.claude-plugin/plugin.json`** whenever published skill content changes, so Claude can detect updates. Keep version metadata in the manifest, not duplicated in the marketplace entry.
@@ -134,11 +134,12 @@ An entry follows this shape (expand each field as described above):
   id: 'email', name: 'Email', description: 'Compose a message.',
   schemes: ['mailto:'],
   fields: {
-    'app-name': { enabled: true, placeholder: 'Email' },
-    'app-url': { enabled: true, placeholder: 'mailto:hello@example.com' },
+    'app-name': { enabled: true, placeholder: 'Email', help: 'Optional display name for the opening heading.' },
+    'app-url': { enabled: true, placeholder: 'mailto:hello@example.com', help: 'A mailto link with the recipient address.' },
     'web-url': { enabled: false, placeholder: 'Not used' },
-    hint: { enabled: true, placeholder: 'Compose a message to the example team' },
+    hint: { enabled: true, placeholder: 'Compose a message to the example team', help: 'Optional context for the recipient.' },
   },
+  notice: 'This template opens an email compose window, without a web fallback.',
   patterns: { 'app-url': 'mailto:{url-encoded-recipient}', hint: '{context}' },
   guidance: ['Use an actual recipient supplied or verified for this request. Opening a compose window does not send email.'],
   example: { 'app-url': 'mailto:hello@example.com', hint: 'Compose a message to the example team' },

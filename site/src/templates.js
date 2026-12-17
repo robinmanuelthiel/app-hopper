@@ -10,7 +10,7 @@ export const TEMPLATES = [
       'app-name': { enabled: true, placeholder: 'My app', help: 'The name shown in the opening heading. Optional; known apps are recognized automatically.' },
       'app-url': { enabled: true, placeholder: 'myapp://open/item/123', help: 'A complete app link. Custom schemes are welcome; executable, file, and browser URLs are blocked.' },
       'web-url': { enabled: true, placeholder: 'https://example.com/items/123', help: 'An optional HTTPS fallback. Only shown when you provide one.' },
-      hint: { enabled: true, placeholder: 'Path or context' },
+      hint: { enabled: true, placeholder: 'Path or context', help: 'Optional context if the link cannot be opened, such as a note path or item name.' },
     },
     patterns: {
       'app-name': '{app-display-name}',
@@ -28,12 +28,13 @@ export const TEMPLATES = [
   {
     id: 'obsidian',
     name: 'Obsidian',
+    notice: 'Web URL is hidden: local Obsidian notes have no web view. App Hopper never publishes your notes.',
     description: 'Open a note in a local vault. Use the hint for its path; this template has no web fallback.',
     schemes: ['obsidian:'],
     fields: {
       'app-name': { enabled: true, placeholder: 'Obsidian', help: 'Optional. Obsidian is recognized automatically.' },
       'app-url': { enabled: true, placeholder: 'obsidian://open?vault=Demo&file=Projects%2FHello%20world.md', help: 'Use obsidian://open with the vault name and vault-relative note path, URL-encoded.' },
-      'web-url': { enabled: false, placeholder: 'Not used for local Obsidian notes', help: 'Disabled: local notes have no web view. App Hopper never publishes your notes.' },
+      'web-url': { enabled: false, placeholder: 'Not used for local Obsidian notes' },
       hint: { enabled: true, placeholder: 'Projects/Hello world.md', help: 'Only the complete vault-relative file path, including folders and .md. No extra words or vault label.' },
     },
     patterns: {
@@ -50,6 +51,7 @@ export const TEMPLATES = [
   {
     id: 'outlook',
     name: 'Outlook',
+    notice: 'Opening a specific email depends on the device and Outlook account. Use a known-working message link.',
     description: 'Open an email in Outlook, with its existing browser link as an optional fallback.',
     schemes: ['ms-outlook:'],
     fields: {

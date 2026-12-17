@@ -36,27 +36,33 @@
         <div class="card-heading"><h2>Make your next hop</h2></div>
         <form id="link-form" novalidate autocomplete="off">
           <div class="field template-picker">
-            <label for="template">Template</label>
-            <div class="template-controls">
-              <div class="select-wrap"><select id="template"></select></div>
-              <button id="template-info" class="icon-button" type="button" aria-label="About this template" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v2"/></svg></button>
+            <label for="template">App template</label>
+            <div class="select-wrap"><select id="template" aria-describedby="template-notice-text"></select></div>
+            <button id="use-example" class="text-link" type="button">Fill example</button>
+            <div id="template-notice" class="template-notice" role="status" hidden>
+              <span class="notice-icon" aria-hidden="true">!</span>
+              <p id="template-notice-text"></p>
             </div>
           </div>
           <div class="field">
             <label for="app-name">App name <span>optional</span></label>
-            <input id="app-name" name="app-name" type="text" maxlength="80" placeholder="My app">
+            <input id="app-name" name="app-name" type="text" maxlength="80" placeholder="My app" aria-describedby="app-name-help">
+            <p id="app-name-help" class="field-description"></p>
           </div>
           <div class="field">
             <label for="app-url">App URL <span>optional</span></label>
-            <input id="app-url" name="app-url" type="text" inputmode="url" spellcheck="false" autocapitalize="off" placeholder="myapp://open/item/123">
+            <input id="app-url" name="app-url" type="text" inputmode="url" spellcheck="false" autocapitalize="off" placeholder="myapp://open/item/123" aria-describedby="app-url-help">
+            <p id="app-url-help" class="field-description"></p>
           </div>
           <div class="field">
             <label for="web-url">Web URL <span>optional</span></label>
-            <input id="web-url" name="web-url" type="text" inputmode="url" spellcheck="false" autocapitalize="off" placeholder="https://…">
+            <input id="web-url" name="web-url" type="text" inputmode="url" spellcheck="false" autocapitalize="off" placeholder="https://…" aria-describedby="web-url-help">
+            <p id="web-url-help" class="field-description"></p>
           </div>
           <div class="field">
             <label for="hint-input">Hint <span>optional</span></label>
-            <textarea id="hint-input" name="hint" rows="2" maxlength="2000" placeholder="Path or context"></textarea>
+            <textarea id="hint-input" name="hint" rows="2" maxlength="2000" placeholder="Path or context" aria-describedby="hint-help"></textarea>
+            <p id="hint-help" class="field-description"></p>
           </div>
           <p id="form-error" class="error" role="alert"></p>
           <button class="button primary full" type="submit">Create link <span aria-hidden="true">↗</span></button>
@@ -110,12 +116,6 @@
     </section>
     <noscript><div class="card"><h1>A tiny bit of JavaScript needed.</h1><p>App Hopper builds and resolves links locally in your browser. Enable JavaScript to continue.</p></div></noscript>
   </main>
-  <dialog id="template-details" aria-labelledby="template-info-title">
-    <div class="card-heading"><h2 id="template-info-title">Template</h2><button id="close-template-info" class="button secondary" type="button">Close</button></div>
-    <p id="template-description" class="dialog-description"></p>
-    <dl id="template-field-info"></dl>
-    <button id="use-example" class="button secondary" type="button">Fill example</button>
-  </dialog>
   <dialog id="link-details" aria-labelledby="details-title">
     <div class="card-heading"><h2 id="details-title">Link details &amp; safety</h2><button id="close-details" class="button secondary" type="button">Close</button></div>
     <div id="destination-panel" class="destination" hidden><h3>App destination</h3><p id="app-destination"></p></div>
