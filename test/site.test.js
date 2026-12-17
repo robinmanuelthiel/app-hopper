@@ -17,13 +17,18 @@ test('pages show privacy points once and retain footer navigation to the imprint
       ? source.match(/<ul class="privacy-note"[^>]*>([\s\S]*?)<\/ul>/)?.[1]
       : footer;
     assert.ok(privacy, `${page}: missing privacy points`);
-    for (const point of ['No tracking', 'No stored links', 'Just your browser']) {
+    const points = page === 'index.html'
+      ? ['No sign-up', 'No tracking', 'No stored links']
+      : ['No tracking', 'No stored links', 'Just your browser'];
+    for (const point of points) {
       assert.ok(privacy.includes(point), `${page}: missing privacy point`);
       assert.equal(body.split(point).length - 1, 1, `${page}: duplicate privacy point`);
     }
     if (page === 'index.html') {
-      assert.ok(privacy.includes('No sign-up'));
-      assert.doesNotMatch(footer, /No tracking|No stored links|Just your browser/);
+      assert.deepEqual([...privacy.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(match => match[1]), points);
+      assert.doesNotMatch(body, /Just your browser/);
+      assert.doesNotMatch(footer, /No sign-up|No tracking|No stored links/);
+      assert.match(source, /<ul class="privacy-note" role="list" aria-label="Privacy features">/);
     }
     assert.doesNotMatch(source, /A small tool for a smoother internet\.|class="trust-row"/);
     const imprint = footer.match(/href="([^"]+)"[^>]*>Imprint<\/a>/)?.[1];

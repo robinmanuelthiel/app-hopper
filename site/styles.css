@@ -18,9 +18,8 @@ button, a, input, textarea, select, summary { -webkit-tap-highlight-color: trans
 main { flex: 1; width: min(960px, calc(100% - 40px)); margin: 0 auto; padding: 40px 0 64px; }
 #generator { display: grid; grid-template-columns: 1fr 1.12fr; column-gap: 66px; align-items: center; }
 .intro { padding: 10px 0 32px; }
-.privacy-note { display: flex; flex-wrap: wrap; gap: 4px 14px; list-style: none; padding: 0; margin: 16px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
-.privacy-note li { display: flex; align-items: center; gap: 6px; }
-.privacy-note li::before { content: ""; width: 3px; height: 3px; flex-shrink: 0; border-radius: 50%; background: #8b9785; }
+.privacy-note { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 16px 0 0; color: #58694f; font-size: 11px; font-weight: 400; line-height: 1.6; }
+.privacy-note li { flex: 0 0 auto; padding: 3px 9px; border-radius: 999px; background: #eaf0e3; white-space: nowrap; }
 .intro h1 { text-wrap: balance; }
 .eyebrow { font-size: 10px; font-weight: 750; letter-spacing: 1.8px; display: flex; align-items: center; gap: 8px; margin: 0 0 28px; color: #426548; }
 h1 { font-size: clamp(42px, 5vw, 64px); line-height: 1.1; letter-spacing: -3.2px; margin: 0 0 22px; font-weight: 720; }
