@@ -69,14 +69,33 @@ test('public try-it links open the same-item launch page with meaningful hints a
   const section = source.match(/<section class="examples"[\s\S]*?<\/section>/)?.[0];
   assert.ok(section);
   assert.ok(source.indexOf(section) > source.indexOf('class="agent-actions"'));
+  assert.doesNotMatch(source, /Link page opens\./);
   const expected = [
-    ['spotify', 'Spotify link', 'Never Gonna Give You Up'],
-    ['apple-maps', 'Apple Maps link', 'Eiffel Tower'],
+    ['spotify', 'Spotify link', {
+      'app-url': 'spotify:track:4cOdK2wGLETKBW3PvgPWqT',
+      'web-url': 'https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT',
+      hint: 'Never Gonna Give You Up',
+    }],
+    ['apple-maps', 'Apple Maps link', {
+      'app-url': 'maps://?ll=48.8584,2.2945&q=Eiffel%20Tower',
+      'web-url': 'https://maps.apple.com/place?coordinate=48.8584,2.2945&name=Eiffel%20Tower',
+      hint: 'Eiffel Tower',
+    }],
+    ['word', 'Word document', {
+      'app-url': 'ms-word:ofv|u|https://calibre-ebook.com/downloads/demos/demo.docx',
+      'web-url': 'https://calibre-ebook.com/downloads/demos/demo.docx',
+      hint: 'calibre DOCX demo · web downloads the file',
+    }],
+    ['spotify', 'Spotify album', {
+      'app-url': 'spotify:album:4m2880jivSbbyEGAKfITCa',
+      'web-url': 'https://open.spotify.com/album/4m2880jivSbbyEGAKfITCa',
+      hint: 'Random Access Memories · Daft Punk',
+    }],
   ];
   const anchors = [...section.matchAll(/<a href="([^"]+)" target="_blank" rel="noopener noreferrer">([^<]+) /g)];
   assert.equal(anchors.length, expected.length);
   for (const [index, [, href, label]] of anchors.entries()) {
-    const [id, expectedLabel, hint] = expected[index];
+    const [id, expectedLabel, expectedInput] = expected[index];
     const destination = new URL(href.replaceAll('&amp;', '&'), base);
     assert.equal(destination.origin, base.origin);
     assert.equal(destination.pathname, base.pathname);
@@ -84,8 +103,7 @@ test('public try-it links open the same-item launch page with meaningful hints a
     assert.equal(label, expectedLabel);
     assert.doesNotMatch(label, /https?:|spotify:|maps:/);
     const input = parseLink(destination.hash);
-    assert.equal(input.hint, hint);
-    assert.ok(input['app-url'] && input['web-url']);
+    assert.deepEqual(input, { ...expectedInput, 'app-name': '' });
     assert.deepEqual(templateInput(id, input), input);
   }
 });

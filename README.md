@@ -8,7 +8,7 @@ App Hopper puts an app link and its web fallback in one shareable HTTPS link. It
 
 **[Teach your agent](https://robinmanuelthiel.github.io/app-hopper/teach/)** · [Agent skill](skills/app-hopper/SKILL.md)
 
-The homepage includes two public try-it links below **Teach your agent**: a Spotify song and an Apple Maps Eiffel Tower pin. They open the link page in a new tab with a real destination, a web fallback, and a descriptive hint. These curated examples are separate from the fictional template and skill examples.
+The homepage includes four public try-it links below **Teach your agent**: Rick Astley’s *Never Gonna Give You Up*, an Apple Maps Eiffel Tower pin, the [calibre DOCX demo](https://calibre-ebook.com/new-in/ten), and Daft Punk’s *Random Access Memories*. They open the link page in a new tab with a real destination, a matching HTTPS fallback, and a descriptive hint. The Word example requests view mode; its web fallback downloads the same public document rather than opening a web editor. These curated examples are separate from the fictional template and skill examples.
 
 ## Templates
 
@@ -29,7 +29,7 @@ Start with **Generic**, the default, or choose an **App template**. Each templat
 - **Apple Maps:** a coordinate pin only: hostless `maps://?ll={lat},{lon}&q={encoded-label}` and `https://maps.apple.com/place?coordinate={same-lat},{same-lon}&name={encoded-label}`. Validate finite coordinate ranges, not directions or other actions. Native syntax is source-evidenced and requires an installed Apple handler, with no native Android/Windows promise. Official modern HTTPS documentation targets iOS 18.4+, macOS 15.4+, and watchOS 11.4+; HTTPS may hand off to Maps.
 
 
-The catalog contains fifteen templates including Generic, Obsidian, and Outlook. All examples are fictional and contain no real/private resource IDs or passcodes. [Format references](skills/app-hopper/references/templates.md) distinguish official documentation from maintained-source or community evidence. Templates are creation aids, not a field in the URL. Existing links keep working, including Generic Obsidian links with an explicitly supplied web fallback. Known-scheme navigation/action restrictions also run when parsing shared links, because generated links do not carry a template ID. Specialized forms check known web shapes and matching IDs where possible, but cannot verify resource existence, access, installation, or arbitrary same-item Office/VS Code web views. Generic still accepts unknown native schemes and independently verified fallback formats.
+The catalog contains fifteen templates including Generic, Obsidian, and Outlook. All template and skill examples are fictional and contain no real/private resource IDs or passcodes. [Format references](skills/app-hopper/references/templates.md) distinguish official documentation from maintained-source or community evidence. Templates are creation aids, not a field in the URL. Existing links keep working, including Generic Obsidian links with an explicitly supplied web fallback. Known-scheme navigation/action restrictions also run when parsing shared links, because generated links do not carry a template ID. Specialized forms check known web shapes and matching IDs where possible, but cannot verify resource existence, access, installation, or arbitrary same-item Office/VS Code web views. Generic still accepts unknown native schemes and independently verified fallback formats.
 
 ## How it works
 
