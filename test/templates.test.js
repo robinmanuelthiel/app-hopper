@@ -40,22 +40,39 @@ test('Obsidian excludes web fallbacks, while Generic still supports independentl
   assert.equal(templateInput('generic', input)['web-url'], input['web-url']);
 });
 
-test('templates explain visible fields and provide a notice for hidden fields', () => {
+test('field help and optional warnings describe each field without repeating its optional marker', () => {
   for (const template of TEMPLATES) {
-    if (template.notice !== undefined) {
-      assert.equal(typeof template.notice, 'string');
-      assert.ok(template.notice.trim());
-    }
+    assert.equal(Object.hasOwn(template, 'notice'), false);
     for (const [key, field] of Object.entries(template.fields)) {
+      assert.equal(typeof field.placeholder, 'string');
       if (field.enabled) {
         assert.equal(typeof field.help, 'string', `${template.id}: missing help for ${key}`);
         assert.ok(field.help.trim(), `${template.id}: empty help for ${key}`);
-      } else {
-        assert.ok(template.notice, `${template.id}: explain hidden ${key}`);
+      }
+      if (field.help !== undefined) assert.doesNotMatch(field.help, /\boptional\b/i);
+      if (field.warning !== undefined) {
+        assert.equal(typeof field.warning, 'string', `${template.id}: invalid warning for ${key}`);
+        assert.ok(field.warning.trim(), `${template.id}: empty warning for ${key}`);
+      }
+      if (!field.enabled) {
+        assert.ok(field.warning, `${template.id}: explain unavailable ${key} at its own field`);
         assert.equal(template.example[key], undefined);
+        assert.equal(template.patterns[key], undefined);
       }
     }
   }
+});
+
+test('app caveats belong to their affected field, separately from its instructions', () => {
+  const obsidian = getTemplate('obsidian').fields;
+  assert.match(obsidian['web-url'].warning, /local Obsidian notes have no web view/i);
+  assert.match(obsidian['web-url'].warning, /never publishes your notes/);
+  assert.doesNotMatch(obsidian['web-url'].warning, /hidden/i);
+  const outlook = getTemplate('outlook').fields;
+  assert.match(outlook['app-url'].help, /known-working Outlook message deep link/);
+  assert.match(outlook['app-url'].warning, /device and Outlook account/);
+  assert.doesNotMatch(outlook['app-url'].help, /device|account/);
+  assert.doesNotMatch(outlook['app-url'].warning, /known-working/);
 });
 
 test('specialized templates reject the wrong app without restricting web-only Outlook links', () => {

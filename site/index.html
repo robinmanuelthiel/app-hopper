@@ -37,32 +37,48 @@
         <form id="link-form" novalidate autocomplete="off">
           <div class="field template-picker">
             <label for="template">App template</label>
-            <div class="select-wrap"><select id="template" aria-describedby="template-notice-text"></select></div>
+            <div class="select-wrap"><select id="template"></select></div>
             <button id="use-example" class="text-link" type="button">Fill example</button>
-            <div id="template-notice" class="template-notice" role="status" hidden>
-              <span class="notice-icon" aria-hidden="true">!</span>
-              <p id="template-notice-text"></p>
+          </div>
+          <div class="field">
+            <label for="app-name">App name</label>
+            <p id="app-name-help" class="field-description"></p>
+            <input id="app-name" name="app-name" type="text" maxlength="80" placeholder="My app" aria-describedby="app-name-help">
+            <p id="app-name-optional" class="field-optional">optional</p>
+            <div id="app-name-warning" class="field-warning" hidden>
+              <span class="warning-icon" aria-hidden="true">!</span>
+              <p id="app-name-warning-text"></p>
             </div>
           </div>
           <div class="field">
-            <label for="app-name">App name <span>optional</span></label>
-            <input id="app-name" name="app-name" type="text" maxlength="80" placeholder="My app" aria-describedby="app-name-help">
-            <p id="app-name-help" class="field-description"></p>
-          </div>
-          <div class="field">
-            <label for="app-url">App URL <span>optional</span></label>
-            <input id="app-url" name="app-url" type="text" inputmode="url" spellcheck="false" autocapitalize="off" placeholder="myapp://open/item/123" aria-describedby="app-url-help">
+            <label for="app-url">App URL</label>
             <p id="app-url-help" class="field-description"></p>
+            <input id="app-url" name="app-url" type="text" inputmode="url" spellcheck="false" autocapitalize="off" placeholder="myapp://open/item/123" aria-describedby="app-url-help">
+            <p id="app-url-optional" class="field-optional">optional</p>
+            <div id="app-url-warning" class="field-warning" hidden>
+              <span class="warning-icon" aria-hidden="true">!</span>
+              <p id="app-url-warning-text"></p>
+            </div>
           </div>
           <div class="field">
-            <label for="web-url">Web URL <span>optional</span></label>
-            <input id="web-url" name="web-url" type="text" inputmode="url" spellcheck="false" autocapitalize="off" placeholder="https://…" aria-describedby="web-url-help">
+            <label for="web-url">Web URL</label>
             <p id="web-url-help" class="field-description"></p>
+            <input id="web-url" name="web-url" type="text" inputmode="url" spellcheck="false" autocapitalize="off" placeholder="https://…" aria-describedby="web-url-help">
+            <p id="web-url-optional" class="field-optional">optional</p>
+            <div id="web-url-warning" class="field-warning" hidden>
+              <span class="warning-icon" aria-hidden="true">!</span>
+              <p id="web-url-warning-text"></p>
+            </div>
           </div>
           <div class="field">
-            <label for="hint-input">Hint <span>optional</span></label>
-            <textarea id="hint-input" name="hint" rows="2" maxlength="2000" placeholder="Path or context" aria-describedby="hint-help"></textarea>
+            <label for="hint-input">Hint</label>
             <p id="hint-help" class="field-description"></p>
+            <textarea id="hint-input" name="hint" rows="2" maxlength="2000" placeholder="Path or context" aria-describedby="hint-help"></textarea>
+            <p id="hint-optional" class="field-optional">optional</p>
+            <div id="hint-warning" class="field-warning" hidden>
+              <span class="warning-icon" aria-hidden="true">!</span>
+              <p id="hint-warning-text"></p>
+            </div>
           </div>
           <p id="form-error" class="error" role="alert"></p>
           <button class="button primary full" type="submit">Create link <span aria-hidden="true">↗</span></button>

@@ -55,14 +55,21 @@ function clearResult() {
 function showTemplate() {
   const template = getTemplate(selectedTemplate);
   $('template').value = template.id;
-  $('template-notice-text').textContent = template.notice ?? '';
-  $('template-notice').hidden = !template.notice;
   for (const [key, field] of Object.entries(template.fields)) {
     const input = $(key === 'hint' ? 'hint-input' : key);
     input.disabled = !field.enabled;
-    input.closest('.field').hidden = !field.enabled;
+    input.closest('.field').hidden = !field.enabled && !field.warning;
     input.placeholder = field.placeholder;
     $(`${key}-help`).textContent = field.help ?? '';
+    $(`${key}-help`).hidden = !field.help;
+    $(`${key}-optional`).hidden = !field.enabled;
+    $(`${key}-warning-text`).textContent = field.warning ?? '';
+    $(`${key}-warning`).hidden = !field.warning;
+    input.setAttribute('aria-describedby', [
+      field.help && `${key}-help`,
+      field.enabled && `${key}-optional`,
+      field.warning && `${key}-warning-text`,
+    ].filter(Boolean).join(' '));
     input.value = field.enabled ? drafts.get(template.id)?.[key] ?? '' : '';
   }
   clearResult();
@@ -172,7 +179,7 @@ form.addEventListener('submit', event => {
 });
 
 form.addEventListener('input', event => {
-  if (event.target !== $('template')) clearResult();
+  if (event.target !== $('template')) resizeCard(clearResult);
 });
 
 $('show-details').addEventListener('click', () => $('link-details').showModal());

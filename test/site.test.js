@@ -59,3 +59,22 @@ test('the imprint and its public contact information need no JavaScript or exter
   }
   assert.doesNotMatch(source, /<(?:img|link)\b[^>]*(?:src|href)="(?:https?:)?\/\//i);
 });
+
+test('each generator field orders its label, help, input, optional marker and warning together', async () => {
+  const source = await html('index.html');
+  const fields = [...source.matchAll(/<div class="field">([\s\S]*?)<\/div>/g)].map(match => match[1]);
+  assert.equal(fields.length, 4);
+  for (const [index, key] of ['app-name', 'app-url', 'web-url', 'hint'].entries()) {
+    const inputId = key === 'hint' ? 'hint-input' : key;
+    const field = fields[index];
+    const parts = [
+      `for="${inputId}"`, `id="${key}-help"`, `id="${inputId}"`,
+      `id="${key}-optional"`, `id="${key}-warning"`, `id="${key}-warning-text"`,
+    ].map(part => field.indexOf(part));
+    assert.ok(parts.every(position => position !== -1), `${key}: missing field content`);
+    assert.ok(parts.every((position, i) => i === 0 || position > parts[i - 1]), `${key}: incorrect field order`);
+    assert.match(field, /class="field-warning" hidden/);
+    assert.doesNotMatch(field.match(/<label[^>]*>(.*?)<\/label>/)[1], /optional/i);
+  }
+  assert.doesNotMatch(source, /template-notice/);
+});
