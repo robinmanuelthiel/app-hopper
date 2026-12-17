@@ -60,7 +60,6 @@ textarea { resize: vertical; min-height: 72px; line-height: 1.6; }
 .result-actions > * { flex: 1; }
 .trust-row { grid-column: 1 / -1; display: flex; justify-content: center; gap: 30px; margin-top: 38px; font-size: 11px; color: #53644c; }
 .trust-row span::before { content: "✓"; color: #659444; margin-right: 6px; }
-.privacy-note { grid-column: 1 / -1; text-align: center; max-width: 490px; font-size: 11px; line-height: 1.7; color: #76806f; margin: 14px auto 0; }
 footer { padding: 24px 0; border-top: 1px solid var(--line); color: #7a8372; font-size: 10px; line-height: 1.6; }
 .launch-section { max-width: 570px; margin: 12px auto 0; text-align: center; }
 .hop-mark { margin: 0 0 24px; }
