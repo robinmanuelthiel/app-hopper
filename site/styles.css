@@ -63,9 +63,10 @@ textarea { resize: vertical; min-height: 72px; line-height: 1.6; }
 .result { border-top: 1px solid var(--line); margin-top: 25px; padding-top: 22px; }
 .result-actions { display: flex; gap: 10px; margin-top: 12px; }
 .result-actions > * { flex: 1; }
-.trust-row { grid-column: 1 / -1; display: flex; justify-content: center; gap: 30px; margin-top: 38px; font-size: 11px; color: #53644c; }
-.trust-row span::before { content: "✓"; color: #659444; margin-right: 6px; }
-footer { padding: 24px 0; border-top: 1px solid var(--line); color: #7a8372; font-size: 10px; line-height: 1.6; }
+footer { padding: 24px 0; border-top: 1px solid var(--line); color: #53644c; font-size: 11px; line-height: 1.6; flex-wrap: wrap; }
+.privacy-points { display: flex; flex-wrap: wrap; gap: 8px 20px; list-style: none; padding: 0; margin: 0; }
+.privacy-points li::before { content: "✓"; color: #659444; margin-right: 6px; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .launch-section { max-width: 570px; margin: 12px auto 0; text-align: center; }
 .hop-mark { margin: 0 0 24px; }
 .launch-section .eyebrow { justify-content: center; margin-bottom: 20px; }
@@ -95,8 +96,8 @@ footer { padding: 24px 0; border-top: 1px solid var(--line); color: #7a8372; fon
   .lead { max-width: 100%; font-size: 14px; }
   .card { padding: 24px; border-radius: 18px; }
   input, textarea, select { font-size: 16px; }
-  .trust-row { gap: 16px; margin-top: 28px; font-size: 10px; }
-  footer { align-items: flex-start; }
+  footer { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .privacy-points { gap: 8px 14px; }
   .launch-section { margin-top: 0; }
 }
 
@@ -122,6 +123,7 @@ body.launch-mode { height: 100svh; height: 100dvh; min-height: 0; overflow: hidd
 dialog { color: #20352b; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 24px; width: min(540px, calc(100% - 32px)); max-height: 80dvh; overflow: auto; }
 dialog::backdrop { background: #13251d99; }
 dialog h3 { font-size: 12px; }
+.details-legal { font-size: 11px; margin: 20px 0 0; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-height: 650px) {
   .launch-mode .hop-mark, .launch-mode .eyebrow { display: none; }
   .launch-mode .launch-section .lead { margin-bottom: 12px; }
@@ -150,3 +152,12 @@ dialog h3 { font-size: 12px; }
 .teach-section pre { background: #f3f7ec; border: 1px solid var(--line); padding: 16px; border-radius: 10px; font-size: 11px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
 .teach-section .skill-source { max-height: 540px; overflow: auto; }
 .teach-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+.legal-section { max-width: 740px; margin: 0 auto; }
+.legal-section h1 { font-size: clamp(36px, 6vw, 56px); letter-spacing: -2px; }
+.legal-section .lead { max-width: 600px; margin-bottom: 24px; }
+.legal-section .card section + section { margin-top: 28px; }
+.legal-section p { font-size: 13px; color: var(--muted); line-height: 1.7; }
+.legal-section a { text-decoration: underline; text-underline-offset: 3px; }
+.legal-image { display: block; max-width: 100%; height: auto; margin-top: 14px; filter: brightness(.65); }
+.postal-address { width: 237px; }
+.contact-email { width: 280px; }

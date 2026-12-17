@@ -1,0 +1,61 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile, stat } from 'node:fs/promises';
+
+const pages = ['index.html', 'teach/index.html', 'imprint.html'];
+const base = new URL('https://example.github.io/app-hopper/');
+const site = new URL('../site/', import.meta.url);
+const html = path => readFile(new URL(path, site), 'utf8');
+
+test('every page keeps the privacy points in its footer and links to the imprint', async () => {
+  for (const page of pages) {
+    const source = await html(page);
+    const body = source.match(/<body\b[^>]*>([\s\S]*?)<\/body>/)?.[1];
+    const footer = source.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1];
+    assert.ok(footer, `${page}: missing footer`);
+    for (const point of ['No tracking', 'No stored links', 'Just your browser']) {
+      assert.ok(footer.includes(point), `${page}: missing footer privacy point`);
+      assert.equal(body.split(point).length - 1, 1, `${page}: duplicate privacy point`);
+    }
+    assert.doesNotMatch(source, /A small tool for a smoother internet\.|class="trust-row"/);
+    const imprint = footer.match(/href="([^"]+)"[^>]*>Imprint<\/a>/)?.[1];
+    assert.ok(imprint, `${page}: missing imprint link`);
+    assert.equal(new URL(imprint, new URL(page, base)).href, new URL('imprint.html', base).href);
+  }
+});
+
+test('local navigation and assets resolve within a project-base deployment', async () => {
+  for (const page of pages) {
+    for (const [, value] of (await html(page)).matchAll(/(?:href|src)="([^"]+)"/g)) {
+      if (/^[a-z][a-z\d+.-]*:/i.test(value) || value.startsWith('#')) continue;
+      const destination = new URL(value, new URL(page, base));
+      assert.equal(destination.origin, base.origin, `${page}: unexpected host: ${value}`);
+      assert.ok(destination.pathname.startsWith(base.pathname), `${page}: escaped project base: ${value}`);
+      assert.equal(destination.search, '', `${page}: unexpected query: ${value}`);
+      const path = destination.pathname.slice(base.pathname.length);
+      const file = new URL(path.endsWith('/') || !path ? `${path}index.html` : path, site);
+      assert.ok((await stat(file)).isFile(), `${page}: missing target: ${value}`);
+    }
+  }
+});
+
+test('the compact launcher exposes the imprint through its details dialog', async () => {
+  const source = await html('index.html');
+  const dialog = source.match(/<dialog id="link-details"[\s\S]*?<\/dialog>/)?.[0];
+  assert.ok(dialog);
+  assert.match(dialog, /<a href="\.\/imprint\.html">Imprint<\/a>/);
+  assert.match(source, /<button id="show-details"[^>]*>Link details &amp; safety<\/button>/);
+});
+
+test('the imprint and its public contact information need no JavaScript or external assets', async () => {
+  const source = await html('imprint.html');
+  assert.match(source, /<h1\b[^>]*>Imprint<\/h1>/);
+  assert.doesNotMatch(source, /<script\b/i);
+  assert.match(source, /default-src 'none'/);
+  for (const image of ['imprint.png', 'contact.png']) {
+    assert.match(source, new RegExp(`<img[^>]+src="\\./assets/${image.replace('.', '\\.')}"[^>]+alt="[^"]{20,}"`));
+    const bytes = await readFile(new URL(`assets/${image}`, site));
+    assert.equal(bytes.subarray(1, 4).toString(), 'PNG');
+  }
+  assert.doesNotMatch(source, /<(?:img|link)\b[^>]*(?:src|href)="(?:https?:)?\/\//i);
+});
