@@ -16,6 +16,8 @@ button, a, input, textarea, select, summary { -webkit-tap-highlight-color: trans
 .source-link:hover, footer a:hover, .back-link:hover { text-decoration: underline; text-underline-offset: 4px; }
 .header-links { display: flex; align-items: center; gap: 18px; }
 .agent-actions { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 24px; }
+.agent-aside { max-width: 340px; margin: 18px 0 0; color: var(--muted); font: italic 15px/1.45 Georgia, "Times New Roman", serif; }
+.agent-aside + .agent-actions { margin-top: 10px; }
 .teach-link { white-space: nowrap; }
 .agent-why summary { display: flex; align-items: center; min-height: 44px; color: var(--muted); font-size: 12px; cursor: pointer; list-style: none; text-decoration: underline; text-underline-offset: 3px; }
 .agent-why summary::-webkit-details-marker { display: none; }
