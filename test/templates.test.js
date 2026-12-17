@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { TEMPLATES, getTemplate, templateInput } from '../site/src/templates.js';
+import { TEMPLATES, getTemplate, templateInput, templateValues } from '../site/src/templates.js';
 import { createLink, parseLink } from '../site/src/links.js';
 import { SKILL_TEXT } from '../site/src/skill-content.js';
 
@@ -12,6 +12,29 @@ test('Generic is the default and accepts a custom native scheme', () => {
   const input = { 'app-url': 'future-app://open/42', 'web-url': 'https://example.com/42' };
   assert.equal(templateInput('generic', input)['app-url'], input['app-url']);
   assert.equal(templateInput('generic', { hint: 'Find it manually' }).hint, 'Find it manually');
+});
+
+test('specialized form names default only when no draft value exists', () => {
+  assert.equal(templateValues('generic')['app-name'], '');
+  for (const id of ['obsidian', 'outlook']) {
+    const template = getTemplate(id);
+    assert.equal(template.fields['app-name'].enabled, true);
+    assert.equal(templateValues(id)['app-name'], template.name);
+    assert.throws(() => templateInput(id, templateValues(id)), /Add an app URL, a web URL, or a hint/);
+    assert.equal(templateValues(id, { 'app-name': 'My app' })['app-name'], 'My app');
+    assert.equal(templateValues(id, { 'app-name': '' })['app-name'], '');
+  }
+});
+
+test('form examples resolve name defaults without changing the catalog examples', () => {
+  for (const template of TEMPLATES) {
+    const values = templateValues(template.id, template.example);
+    for (const [key, value] of Object.entries(template.example)) assert.equal(values[key], value);
+    assert.equal(values['app-name'], template.example['app-name'] ?? template.name);
+    const input = templateInput(template.id, values);
+    assert.deepEqual(parseLink(new URL(createLink(BASE, input)).hash), input);
+    if (template.id !== 'generic') assert.equal(Object.hasOwn(template.example, 'app-name'), false);
+  }
 });
 
 test('every contributed template has complete form fields and a valid, round-tripping example', () => {
@@ -69,7 +92,7 @@ test('Obsidian keeps its field warning while Outlook keeps caveats in agent guid
   assert.match(obsidian['web-url'].warning, /never publishes your notes/);
   assert.doesNotMatch(obsidian['web-url'].warning, /hidden/i);
   const outlook = getTemplate('outlook').fields;
-  assert.match(outlook['app-url'].help, /known-working Outlook message deep link/);
+  assert.match(outlook['app-url'].help, /email in Outlook/);
   assert.equal(Object.hasOwn(outlook['app-url'], 'warning'), false);
   assert.doesNotMatch(outlook['app-url'].help, /device|account/);
   assert.match(getTemplate('outlook').guidance.join(' '), /Exact-message opening is platform\/account dependent/);

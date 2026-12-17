@@ -1,5 +1,5 @@
 import { appName, createLink, parseLink } from './links.js';
-import { TEMPLATES, getTemplate, templateInput } from './templates.js';
+import { TEMPLATES, getTemplate, templateInput, templateValues } from './templates.js';
 
 const $ = id => document.getElementById(id);
 const generator = $('generator');
@@ -54,6 +54,7 @@ function clearResult() {
 
 function showTemplate() {
   const template = getTemplate(selectedTemplate);
+  const values = templateValues(template.id, drafts.get(template.id));
   $('template').value = template.id;
   for (const [key, field] of Object.entries(template.fields)) {
     const input = $(key === 'hint' ? 'hint-input' : key);
@@ -70,7 +71,7 @@ function showTemplate() {
       field.enabled && `${key}-optional`,
       field.warning && `${key}-warning-text`,
     ].filter(Boolean).join(' '));
-    input.value = field.enabled ? drafts.get(template.id)?.[key] ?? '' : '';
+    input.value = values[key];
   }
   clearResult();
 }
@@ -120,7 +121,7 @@ function render() {
 
   if (!link) {
     generator.hidden = false;
-    document.title = 'App Hopper · One link. Into your app.';
+    document.title = 'App Hopper · One link into your app or the web.';
     return;
   }
 

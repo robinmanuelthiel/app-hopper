@@ -7,21 +7,39 @@ const base = new URL('https://example.github.io/app-hopper/');
 const site = new URL('../site/', import.meta.url);
 const html = path => readFile(new URL(path, site), 'utf8');
 
-test('every page keeps the privacy points in its footer and links to the imprint', async () => {
+test('pages show privacy points once and retain footer navigation to the imprint', async () => {
   for (const page of pages) {
     const source = await html(page);
     const body = source.match(/<body\b[^>]*>([\s\S]*?)<\/body>/)?.[1];
     const footer = source.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1];
     assert.ok(footer, `${page}: missing footer`);
+    const privacy = page === 'index.html'
+      ? source.match(/<ul class="privacy-badges"[^>]*>([\s\S]*?)<\/ul>/)?.[1]
+      : footer;
+    assert.ok(privacy, `${page}: missing privacy points`);
     for (const point of ['No tracking', 'No stored links', 'Just your browser']) {
-      assert.ok(footer.includes(point), `${page}: missing footer privacy point`);
+      assert.ok(privacy.includes(point), `${page}: missing privacy point`);
       assert.equal(body.split(point).length - 1, 1, `${page}: duplicate privacy point`);
+    }
+    if (page === 'index.html') {
+      assert.ok(privacy.includes('No sign-up'));
+      assert.doesNotMatch(footer, /No tracking|No stored links|Just your browser/);
     }
     assert.doesNotMatch(source, /A small tool for a smoother internet\.|class="trust-row"/);
     const imprint = footer.match(/href="([^"]+)"[^>]*>Imprint<\/a>/)?.[1];
     assert.ok(imprint, `${page}: missing imprint link`);
     assert.equal(new URL(imprint, new URL(page, base)).href, new URL('imprint.html', base).href);
   }
+});
+
+test('the homepage explains app-first opening with a user-chosen browser fallback', async () => {
+  const source = await html('index.html');
+  const headline = source.match(/<h1 id="generator-title">([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]+>/g, '');
+  assert.equal(headline, 'One link into your app or the web.');
+  const intro = source.match(/<div class="intro">([\s\S]*?)<\/div>/)?.[1];
+  assert.match(intro, /tries the app first and offers a browser option when you need it/);
+  assert.match(intro, /href="\.\/teach\/"/);
+  assert.doesNotMatch(intro, /automatically redirect|fully private/i);
 });
 
 test('local navigation and assets resolve within a project-base deployment', async () => {

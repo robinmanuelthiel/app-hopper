@@ -18,8 +18,11 @@ button, a, input, textarea, select, summary { -webkit-tap-highlight-color: trans
 main { flex: 1; width: min(960px, calc(100% - 40px)); margin: 0 auto; padding: 40px 0 64px; }
 #generator { display: grid; grid-template-columns: 1fr 1.12fr; column-gap: 66px; align-items: center; }
 .intro { padding: 10px 0 32px; }
+.privacy-badges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-width: 280px; list-style: none; padding: 0; margin: 0 0 24px; }
+.privacy-badges li { display: flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid #dbe5cf; border-radius: 999px; background: #eef3e5; color: #426548; font-size: 10px; font-weight: 650; line-height: 1.4; }
+.privacy-badges li::before { content: "✓"; color: #548335; font-size: 12px; }
+.intro h1 { text-wrap: balance; }
 .eyebrow { font-size: 10px; font-weight: 750; letter-spacing: 1.8px; display: flex; align-items: center; gap: 8px; margin: 0 0 28px; color: #426548; }
-.status-dot { width: 7px; height: 7px; border-radius: 50%; background: #6e9e43; box-shadow: 0 0 0 4px #e7eedc; }
 h1 { font-size: clamp(42px, 5vw, 64px); line-height: 1.1; letter-spacing: -3.2px; margin: 0 0 22px; font-weight: 720; }
 h1 em { color: #548335; font-style: normal; }
 .lead { color: var(--muted); font-size: 16px; line-height: 1.75; max-width: 340px; margin: 0; }
