@@ -8,6 +8,8 @@ App Hopper puts an app link and its web fallback in one shareable HTTPS link. It
 
 **[Teach your agent](https://robinmanuelthiel.github.io/app-hopper/teach/)** · [Agent skill](skills/app-hopper/SKILL.md)
 
+The homepage includes two public try-it links below **Teach your agent**: a Spotify song and an Apple Maps Eiffel Tower pin. They open the link page in a new tab with a real destination, a web fallback, and a descriptive hint. These curated examples are separate from the fictional template and skill examples.
+
 ## Templates
 
 Start with **Generic**, the default, or choose an **App template**. Each template has a short description below the picker. Each field has guidance above its input and a right-aligned optional marker below; the small **Fill example** link below the app picker fills a fictional example. Yellow field warnings are reserved for essential limitations, such as an unavailable Web URL. General compatibility and platform notes stay in the agent guidance and format reference. Inapplicable inputs are disabled and never enter generated links; their field stays visible when it has a warning. Each app keeps its own draft, and the card smoothly resizes when switching apps (unless reduced motion is preferred).

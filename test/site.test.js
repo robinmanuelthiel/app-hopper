@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
+import { parseLink } from '../site/src/links.js';
+import { templateInput } from '../site/src/templates.js';
 
 const pages = ['index.html', 'teach/index.html', 'imprint.html'];
 const base = new URL('https://example.github.io/app-hopper/');
@@ -60,6 +62,32 @@ test('the agent use case is tucked into a closed Why disclosure beside the Teach
   assert.match(actions, /Teach it to use App Hopper so those links open in the right app/);
   assert.match(actions, /browser fallback when available/);
   assert.match(actions, /href="\.\/teach\/">Show me how/);
+});
+
+test('public try-it links open the same-item launch page with meaningful hints and no raw URL labels', async () => {
+  const source = await html('index.html');
+  const section = source.match(/<section class="examples"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(section);
+  assert.ok(source.indexOf(section) > source.indexOf('class="agent-actions"'));
+  const expected = [
+    ['spotify', 'Spotify link', 'Never Gonna Give You Up'],
+    ['apple-maps', 'Apple Maps link', 'Eiffel Tower'],
+  ];
+  const anchors = [...section.matchAll(/<a href="([^"]+)" target="_blank" rel="noopener noreferrer">([^<]+) /g)];
+  assert.equal(anchors.length, expected.length);
+  for (const [index, [, href, label]] of anchors.entries()) {
+    const [id, expectedLabel, hint] = expected[index];
+    const destination = new URL(href.replaceAll('&amp;', '&'), base);
+    assert.equal(destination.origin, base.origin);
+    assert.equal(destination.pathname, base.pathname);
+    assert.equal(destination.search, '');
+    assert.equal(label, expectedLabel);
+    assert.doesNotMatch(label, /https?:|spotify:|maps:/);
+    const input = parseLink(destination.hash);
+    assert.equal(input.hint, hint);
+    assert.ok(input['app-url'] && input['web-url']);
+    assert.deepEqual(templateInput(id, input), input);
+  }
 });
 
 test('local navigation and assets resolve within a project-base deployment', async () => {
