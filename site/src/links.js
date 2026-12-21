@@ -16,11 +16,20 @@ export const APP_SCHEMES = Object.freeze({
   'vscode:': 'VS Code',
   'vscode-insiders:': 'VS Code Insiders',
   'zoommtg:': 'Zoom',
+  'zoomus:': 'Zoom',
   'maps:': 'Apple Maps',
+  'comgooglemaps:': 'Google Maps',
+  'google.streetview:': 'Google Maps',
 });
 
-const FIELDS = ['app-url', 'web-url', 'hint', 'app-name'];
-const DESTINATIONS = ['app-url', 'web-url', 'hint'];
+export const APP_TARGETS = Object.freeze({
+  windows: 'Windows', macos: 'macOS', linux: 'Linux', chromeos: 'ChromeOS',
+  ios: 'iOS', ipados: 'iPadOS', android: 'Android',
+});
+export const PLATFORM_FIELDS = Object.freeze(Object.keys(APP_TARGETS).map(target => `app-url-${target}`));
+const APP_FIELDS = ['app-url', ...PLATFORM_FIELDS];
+const BASE_FIELDS = ['app-url', 'web-url', 'hint', 'app-name'];
+const FIELDS = [...BASE_FIELDS, ...PLATFORM_FIELDS];
 const MAX_URL = 16384;
 const MAX_HINT = 2000;
 const MAX_FRAGMENT = 120000;
@@ -70,6 +79,18 @@ function chatContext(value) {
 
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PAGE_ID = /^(?:[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+
+export function coordinateKey(value) {
+  const parts = value?.split(',') ?? [];
+  const number = /^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$/;
+  if (parts.length !== 2 || !parts.every(part => number.test(part))) return null;
+  const [lat, lon] = parts.map(Number);
+  return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? `${lat},${lon}` : null;
+}
+
+export function streetViewLocation(url) {
+  return coordinateKey(url.protocol === 'comgooglemaps:' ? url.searchParams.get('center') : url.pathname.slice('cbll='.length));
+}
 
 // The fragment has no template ID, so known schemes need the same checks at launch.
 function validateNative(url, value) {
@@ -144,21 +165,28 @@ function validateNative(url, value) {
       break;
     }
     case 'zoommtg:':
+    case 'zoomus:':
       requireShape(authority(url, 'zoom.us') && url.pathname === '/join' && !url.hash
-        && queryOnly(url, ['action', 'confno', 'pwd'], ['action', 'confno'])
-        && url.searchParams.get('action') === 'join' && /^[0-9]+$/.test(url.searchParams.get('confno')),
-      'Zoom supports only legacy zoommtg://zoom.us/join?action=join&confno={digits}, plus pwd from an already-working authorized native URI.');
+        && queryOnly(url, ['action', 'confno', 'pwd'], url.protocol === 'zoommtg:' ? ['action', 'confno'] : ['confno'])
+        && (!url.searchParams.has('action') || url.searchParams.get('action') === 'join')
+        && /^[0-9]+$/.test(url.searchParams.get('confno')),
+      'Zoom supports only legacy meeting join URLs, plus pwd from an already-working authorized native URI.');
       break;
-    case 'maps:': {
-      const coordinates = url.searchParams.get('ll')?.split(',') ?? [];
-      const numeric = /^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$/;
+    case 'maps:':
       requireShape(value.startsWith('maps://?') && !url.host && !url.pathname && !url.hash
-        && queryOnly(url, ['ll', 'q'], ['ll']) && coordinates.length === 2
-        && coordinates.every(part => numeric.test(part) && Number.isFinite(Number(part)))
-        && Math.abs(Number(coordinates[0])) <= 90 && Math.abs(Number(coordinates[1])) <= 180,
+        && queryOnly(url, ['ll', 'q'], ['ll']) && coordinateKey(url.searchParams.get('ll')) !== null,
       'Apple Maps supports a hostless coordinate pin: maps://?ll={latitude},{longitude}&q={label}, not directions or other actions.');
       break;
-    }
+    case 'comgooglemaps:':
+      requireShape(value.startsWith('comgooglemaps://?') && !url.host && !url.pathname && !url.hash
+        && queryOnly(url, ['center', 'mapmode'], ['center', 'mapmode']) && url.searchParams.get('mapmode') === 'streetview'
+        && streetViewLocation(url) !== null,
+      'Google Maps on iOS supports only comgooglemaps://?center={latitude},{longitude}&mapmode=streetview in this template.');
+      break;
+    case 'google.streetview:':
+      requireShape(value.startsWith('google.streetview:cbll=') && !url.search && !url.hash && streetViewLocation(url) !== null,
+      'Google Maps on Android supports only google.streetview:cbll={latitude},{longitude} in this template.');
+      break;
   }
 }
 
@@ -179,16 +207,33 @@ function validateUrl(value, field) {
     if (BLOCKED_SCHEMES.has(url.protocol)) {
       throw new Error('Use a native app scheme here, not a web, executable, file, or browser-internal URL. Put HTTPS links in Web URL.');
     }
+    if (keyIsPlatform(field) && !/[^/:?#]/u.test(value.slice(url.protocol.length))) {
+      throw new Error('Use the complete app link to the item, not just the scheme.');
+    }
     validateNative(url, value);
   }
   return url.href;
 }
 
+function keyIsPlatform(field) {
+  return field.startsWith('app-url-');
+}
+
 export function validateLink(input) {
-  const link = Object.fromEntries(FIELDS.map(key => [key, String(input[key] ?? '').trim()]));
-  if (!DESTINATIONS.some(key => link[key])) throw new Error('Add an app URL, a web URL, or a hint.');
-  for (const key of ['app-url', 'web-url']) {
-    if (link[key]) link[key] = validateUrl(link[key], key);
+  const link = Object.fromEntries(BASE_FIELDS.map(key => [key, String(input[key] ?? '').trim()]));
+  for (const key of PLATFORM_FIELDS) {
+    const value = String(input[key] ?? '').trim();
+    if (value) link[key] = value;
+  }
+  if (!hasAppUrl(link) && !link['web-url'] && !link.hint) throw new Error('Add an app URL, a web URL, or a hint.');
+  for (const key of [...APP_FIELDS, 'web-url']) {
+    if (!link[key]) continue;
+    try { link[key] = validateUrl(link[key], key); }
+    catch (error) {
+      const platform = keyIsPlatform(key) && APP_TARGETS[key.slice('app-url-'.length)];
+      if (platform) throw new Error(`${platform}: ${error.message}`);
+      throw error;
+    }
   }
   if (link['app-name'].length > 80 || /[\u0000-\u001f\u007f]/u.test(link['app-name'])) {
     throw new Error('Keep the app name to 80 characters on one line.');
@@ -216,6 +261,33 @@ export function parseLink(hash) {
     if (params.getAll(key).length !== 1) throw new Error('This link contains a repeated field.');
   }
   return validateLink(Object.fromEntries(params));
+}
+
+export function hasAppUrl(link) {
+  return APP_FIELDS.some(key => !!link[key]);
+}
+
+export function detectPlatform({ userAgent = '', platform = '', maxTouchPoints = 0, userAgentData } = {}) {
+  const hint = userAgentData?.platform?.trim().toLowerCase().replace(/ /g, '') ?? '';
+  if (/\bWindows Phone\b/i.test(userAgent)) return '';
+  if (/\biPad\b/i.test(userAgent) || /^iPad$/i.test(platform)) return 'ipados';
+  if (/\b(?:iPhone|iPod)\b/i.test(userAgent) || /^(?:iPhone|iPod)$/i.test(platform)) return 'ios';
+  if (hint === 'ipados' || hint === 'android' || hint === 'chromeos') return hint;
+  if (/\bAndroid\b/i.test(userAgent)) return 'android';
+  if (/\bCrOS\b/i.test(userAgent)) return 'chromeos';
+  // Safari on iPad can report a Mac user agent; touch alone is not a platform signal.
+  if (/\bMacintosh\b/i.test(userAgent) && /^Mac/i.test(platform) && maxTouchPoints > 1) return 'ipados';
+  if (hint === 'ios') return 'ios';
+  if (userAgentData?.mobile || /\b(?:Mobile|Tablet)\b/i.test(userAgent)) return '';
+  const reported = /\bWindows NT\b/i.test(userAgent) ? 'windows'
+    : /\bMacintosh\b/i.test(userAgent) ? 'macos'
+    : /\bLinux\b/i.test(userAgent) ? 'linux' : '';
+  if (Object.hasOwn(APP_TARGETS, hint)) return !reported || hint === reported ? hint : '';
+  return reported;
+}
+
+export function selectAppUrl(link, os) {
+  return (Object.hasOwn(APP_TARGETS, os) && link[`app-url-${os}`]) || link['app-url'] || '';
 }
 
 export function appName(value, name = '') {

@@ -1,4 +1,4 @@
-import { validateLink } from './links.js';
+import { PLATFORM_FIELDS, coordinateKey, streetViewLocation, validateLink } from './links.js';
 
 function appTemplate({ app, web, hint, ...template }) {
   return {
@@ -239,26 +239,59 @@ export const TEMPLATES = [
     example: { 'app-url': 'vscode://file/c:/Example/project/README.md:12:1', hint: 'c:/Example/project/README.md · line 12' },
   }),
   appTemplate({
-    id: 'zoom', name: 'Zoom', schemes: ['zoommtg:'],
-    app: { placeholder: 'zoommtg://zoom.us/join?action=join&confno=00000000000', help: 'zoommtg://zoom.us/join?action=join&confno=… for a meeting.' },
+    id: 'zoom', name: 'Zoom', schemes: ['zoommtg:', 'zoomus:'],
+    app: { placeholder: 'zoommtg://zoom.us/join?action=join&confno=00000000000', help: 'For Windows, put zoommtg://zoom.us/join?action=join&confno=… in its platform field.' },
     web: { placeholder: 'https://zoom.us/j/00000000000', help: 'Original HTTPS invitation for the same meeting.' },
     hint: { placeholder: 'Fictional demo meeting', help: 'Meeting title or other non-secret context.' },
-    patterns: { 'app-url': 'zoommtg://zoom.us/join?action=join&confno={numeric-meeting-id}', 'web-url': 'https://{actual-zoom-host}/j/{same-meeting-id}{original-query}', hint: '{non-secret-meeting-context}' },
+    patterns: { 'app-url-windows': 'zoommtg://zoom.us/join?action=join&confno={numeric-meeting-id}', 'app-url-ios': 'zoomus://zoom.us/join?confno={same-meeting-id}', 'web-url': 'https://{actual-zoom-host}/j/{same-meeting-id}{original-query}', hint: '{non-secret-meeting-context}' },
+    nativeItem: url => url.searchParams.get('confno'),
     guidance: [
       'The desktop zoommtg://zoom.us/join?action=join&confno={digits} shape is legacy and best-effort. Zoom staff explicitly describe direct client URI integration as unsupported; do not present it as a stable supported integration or a successful join.',
       'Use the original actual HTTPS /j/{same-meeting-id} invitation as web-url, retaining its actual Zoom host and query. HTTPS may show an app-choice page; browser join depends on host policy.',
       'Default to no native pwd and let the app prompt. Only retain native pwd from an already-working authorized native URI. Never translate an opaque HTTPS invite pwd token into plaintext or the reverse: percent encoding is not Zoom’s encoded-password format. Do not put secrets in shared links or hints.',
-      'Exclude start/host/ZAK, webinar, registrant, and other action routes. Do not automatically substitute the mobile zoomus scheme. The installed desktop client, browser policy, meeting access, and account requirements still apply.',
+      'The example shows a reported Windows/iOS split for joining the same meeting. Use app-url-windows and app-url-ios only for links verified with those clients; omit the general app-url unless you have a known general link. Do not copy these schemes to other OS fields or infer one native link from the other.',
+      'Exclude start/host/ZAK, webinar, registrant, and other action routes. The installed client, browser policy, meeting access, and account requirements still apply.',
     ],
     sources: [
       { title: 'Zoom client support', url: 'https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0060732', note: 'Current support search snippet references zoommtg; full article availability varies.' },
       { title: 'Zoom client URL scheme discussion', url: 'https://devforum.zoom.us/t/which-zoom-client-url-schemes-parameters-are-required/33484', note: 'Vendor-staff legacy join format evidence.' },
+      { title: 'Zoom desktop and mobile join URLs', url: 'https://devforum.zoom.us/t/document-the-windows-protocol-zoomus-url/88522/2', note: 'Developer-forum examples for the two legacy schemes, not a supported integration guarantee.' },
+      { title: 'Launch the Zoom client from iOS', url: 'https://developers.zoom.us/docs/meeting-sdk/ios/resource/launch-zoom-client-from-your-app/', note: 'Zoom documents the zoomus scheme for iOS, not the legacy exact-meeting parameters.' },
       { title: 'Zoom native password discussion', url: 'https://devforum.zoom.us/t/password-bug-with-zoommtg/32808', note: 'Native password handling is not the opaque HTTPS invite token format.' },
       { title: 'Unsupported direct URI integration', url: 'https://devforum.zoom.us/t/is-there-a-documentation-of-the-zoommtg-parameters/67755', note: 'Vendor staff explicitly call this unsupported.' },
       { title: 'Zoom scheme support limits', url: 'https://devforum.zoom.us/t/zoom-url-scheme-query/50832', note: 'Further vendor-staff statement that this integration is unsupported.' },
       { title: 'Encoded meeting invite passwords', url: 'https://devforum.zoom.us/t/ability-to-include-password-on-url-using-get-parameter/11818', note: 'Opaque invite pwd tokens must not be guessed from a passcode.' },
     ],
-    example: { 'app-url': 'zoommtg://zoom.us/join?action=join&confno=00000000000', 'web-url': 'https://zoom.us/j/00000000000', hint: 'Fictional demo meeting' },
+    example: { 'app-url-windows': 'zoommtg://zoom.us/join?action=join&confno=00000000000', 'app-url-ios': 'zoomus://zoom.us/join?confno=00000000000', 'web-url': 'https://zoom.us/j/00000000000', hint: 'Fictional demo meeting' },
+  }),
+  appTemplate({
+    id: 'google-maps', name: 'Google Maps', schemes: ['comgooglemaps:', 'google.streetview:'],
+    app: { placeholder: 'comgooglemaps://?center=46.414382,10.013988&mapmode=streetview', help: 'Use platform fields: comgooglemaps://?center=… on iOS, google.streetview:cbll=… on Android.' },
+    web: { placeholder: 'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=46.414382%2C10.013988', help: 'Google Maps panorama URL for the same coordinates.' },
+    hint: { placeholder: 'Street View example', help: 'Place or panorama context.' },
+    patterns: {
+      'app-url-ios': 'comgooglemaps://?center={latitude},{longitude}&mapmode=streetview',
+      'app-url-android': 'google.streetview:cbll={same-latitude},{same-longitude}',
+      'web-url': 'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint={same-latitude}%2C{same-longitude}',
+      hint: '{place-context}',
+    },
+    nativeItem: streetViewLocation,
+    guidance: [
+      'For native Street View at the same coordinates, Google documents different formats on iOS and Android. Put each into its own OS field; neither is a general app-url. Use the iOS scheme on iPadOS only if verified there.',
+      'Google recommends its universal HTTPS Maps URLs for normal cross-platform use. For Street View without a verified native handoff, use the same panorama URL as a web-only App Hopper link. Google Maps may pick nearby imagery or handle its HTTPS URL in the app.',
+      'This template is limited to Street View coordinates. Android’s documentation describes an app intent; opening it from a browser requires an installed, browser-accessible handler and should be tested on the target device. Do not claim the native apps opened based on the documentation alone.',
+    ],
+    sources: [
+      { title: 'Google Maps URL scheme for iOS', url: 'https://developers.google.com/maps/documentation/urls/ios-urlscheme#display-a-street-view-panorama', note: 'Official comgooglemaps Street View example at 46.414382,10.013988.' },
+      { title: 'Google Maps Intents for Android', url: 'https://developer.android.com/guide/components/google-maps-intents?hl=en', note: 'Official google.streetview:cbll intent example at the same coordinates; native intent documentation, not browser interoperability.' },
+      { title: 'Cross-platform Google Maps URLs', url: 'https://developers.google.com/maps/documentation/urls/get-started#street-view-action', note: 'Official HTTPS panorama URL and recommended universal alternative.' },
+    ],
+    example: {
+      'app-url-ios': 'comgooglemaps://?center=46.414382,10.013988&mapmode=streetview',
+      'app-url-android': 'google.streetview:cbll=46.414382,10.013988',
+      'web-url': 'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=46.414382%2C10.013988',
+      hint: 'Street View example · Swiss Alps',
+    },
   }),
   appTemplate({
     id: 'apple-maps', name: 'Apple Maps', schemes: ['maps:'],
@@ -286,10 +319,19 @@ export function getTemplate(id) {
   return template;
 }
 
-export function templateValues(id, input = {}) {
-  return Object.fromEntries(Object.entries(getTemplate(id).fields).map(([key, field]) => [
-    key, field.enabled ? input[key] ?? field.defaultValue ?? '' : '',
+export function templateValues(id, input) {
+  const template = getTemplate(id);
+  const values = Object.fromEntries(Object.entries(template.fields).map(([key, field]) => [
+    key, field.enabled ? input?.[key] ?? field.defaultValue ?? '' : '',
   ]));
+  for (const key of PLATFORM_FIELDS) {
+    if (input) {
+      if (Object.hasOwn(input, key)) values[key] = input[key];
+    } else if (Object.hasOwn(template.patterns ?? {}, key)) {
+      values[key] = '';
+    }
+  }
+  return values;
 }
 
 function validateTemplateWeb(id, link) {
@@ -337,6 +379,14 @@ function validateTemplateWeb(id, link) {
         && (!app || meeting[1] === app.searchParams.get('confno'));
       break;
     }
+    case 'google-maps': {
+      const point = coordinateKey(web.searchParams.get('viewpoint'));
+      valid = host('www.google.com') && web.pathname === '/maps/@' && !web.hash
+        && web.searchParams.get('api') === '1' && web.searchParams.get('map_action') === 'pano' && point !== null
+        && [...web.searchParams.keys()].every(key => ['api', 'map_action', 'viewpoint'].includes(key) && web.searchParams.getAll(key).length === 1)
+        && (!app || streetViewLocation(app) === point);
+      break;
+    }
     case 'apple-maps': {
       const coordinate = web.searchParams.get('coordinate');
       const pin = `maps://?ll=${encodeURIComponent(coordinate ?? '')}${web.searchParams.has('name') ? `&q=${encodeURIComponent(web.searchParams.get('name'))}` : ''}`;
@@ -359,9 +409,23 @@ export function templateInput(id, input) {
     }
   }
   const link = validateLink(input);
-  if (link['app-url'] && template.schemes && !template.schemes.includes(new URL(link['app-url']).protocol)) {
-    throw new Error(`Use a ${template.name} app URL or choose Generic for another app.`);
+  const appUrls = ['app-url', ...PLATFORM_FIELDS].map(key => link[key]).filter(Boolean);
+  for (const appUrl of appUrls.length ? appUrls : ['']) {
+    if (appUrl && template.schemes && !template.schemes.includes(new URL(appUrl).protocol)) {
+      throw new Error(`Use a ${template.name} app URL or choose Generic for another app.`);
+    }
+    validateTemplateWeb(id, { ...link, 'app-url': appUrl });
   }
-  validateTemplateWeb(id, link);
+  if (template.nativeItem && new Set(appUrls.map(url => template.nativeItem(new URL(url)))).size > 1) {
+    throw new Error(`Use ${template.name} app URLs for the same item.`);
+  }
+  if (id === 'google-maps') {
+    const fieldsByScheme = { 'comgooglemaps:': ['app-url-ios', 'app-url-ipados'], 'google.streetview:': ['app-url-android'] };
+    for (const key of ['app-url', ...PLATFORM_FIELDS]) {
+      if (link[key] && !fieldsByScheme[new URL(link[key]).protocol].includes(key)) {
+        throw new Error('Put the Google Maps app URL in its matching iOS, iPadOS, or Android field, not the general App URL.');
+      }
+    }
+  }
   return link;
 }

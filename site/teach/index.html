@@ -54,14 +54,14 @@
         <p>For a lasting default, add this prompt to your agent’s persistent instructions (for example, Custom Instructions or AGENTS.md), even if you’ve installed the skill.</p>
         <section class="prompt-box" aria-labelledby="prompt-title">
           <h3 id="prompt-title">Prompt</h3>
-          <p id="agent-prompt" tabindex="-1">Whenever you link me to a specific item in an app, use one App Hopper link by default. Do this even if I didn’t ask for a link or you only have the web URL. Skip ordinary websites and app homepages. Follow the instructions at <a href="https://hopinto.app/agent/SKILL.md">https://hopinto.app/agent/SKILL.md</a>. Include the app link and the matching web link when available. Don’t guess either URL.</p>
+          <p id="agent-prompt" tabindex="-1">Whenever you link me to a specific item in an app, use one App Hopper link by default. Do this even if I didn’t ask for a link or you only have the web URL. Skip ordinary websites and app homepages. Follow the instructions at <a href="https://hopinto.app/agent/SKILL.md">https://hopinto.app/agent/SKILL.md</a>. Include known app links for the relevant devices and the matching web link when available. Don’t guess URLs.</p>
         </section>
         <div class="teach-copy">
           <button class="button secondary" id="copy-prompt" type="button" disabled>Copy prompt</button>
           <p id="prompt-status" class="field-help" role="status"></p>
         </div>
-        <p>When a link includes an app URL, App Hopper tries the app first. If it also includes a web URL, you can choose <strong>Open in Web</strong>; App Hopper never switches to it after an app attempt. A web-only link opens directly in your browser. App Hopper does not detect installed apps. The skill needs no code execution, API keys, or mailbox access.</p>
-        <p>Agents construct the URL as text, with <code>app-url</code>, <code>web-url</code>, <code>hint</code>, and optional <code>app-name</code> after <code>#</code>. No script execution is needed. At least one URL or hint is required. A hint adds context to the link; omit it if you have nothing to add. Templates are not extra URL parameters.</p>
+        <p>When a link includes platform-specific app URLs, App Hopper uses the one that matches the browser’s reported operating system, or the general app URL if there’s no match. If it includes a web URL, you can choose <strong>Open in Web</strong>; App Hopper never switches to it after an app attempt. A web-only link opens directly in your browser. App Hopper doesn’t detect installed apps.</p>
+        <p>Agents construct the URL as text, with fields like <code>app-url</code>, <code>app-url-ios</code>, <code>web-url</code>, and <code>hint</code> after <code>#</code>. At least one URL or hint is required. The skill needs no code execution, API keys, or mailbox access.</p>
       </div>
       <div class="card">
         <h2>Claude Code</h2>

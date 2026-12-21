@@ -116,6 +116,20 @@
               <p id="app-url-warning-text"></p>
             </div>
           </div>
+          <details id="platform-options" class="platform-options">
+            <summary>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg>
+              <span>App links by platform <span class="platform-optional">(optional)</span></span>
+              <span id="platform-count" class="platform-count" hidden></span>
+            </summary>
+            <div class="platform-content">
+              <p id="platform-help" class="platform-help">The App URL above is the default. To override it for a specific operating system, add a full app link to the same item.</p>
+              <div id="platform-fields" class="platform-fields"></div>
+              <div class="select-wrap" id="platform-picker-wrap">
+                <select id="platform-picker" aria-label="Add a platform" aria-describedby="platform-help"></select>
+              </div>
+            </div>
+          </details>
           <div class="field">
             <label for="web-url">Web URL</label>
             <button type="button" class="info" aria-label="About Web URL" aria-controls="web-url-help" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><path d="M10 9v5m0-8h.01"/></svg></button>
@@ -182,7 +196,7 @@
       <p class="eyebrow">A LITTLE HOP FROM HERE</p>
       <h1 id="launch-title">Your next hop.</h1>
       <p id="launch-description" class="lead"></p>
-      <div class="card launch-card">
+      <div id="launch-card" class="card launch-card">
         <div class="launch-actions">
           <a id="app-link" class="button primary" rel="noreferrer" hidden>Open in App <span aria-hidden="true">↗</span></a>
           <a id="web-link" class="button secondary" rel="noopener noreferrer" hidden>Open in Web <span aria-hidden="true">↗</span></a>
@@ -215,7 +229,7 @@
   </main>
   <dialog id="link-details" aria-labelledby="details-title">
     <div class="card-heading"><h2 id="details-title">Link details &amp; safety</h2><button id="close-details" class="button secondary" type="button">Close</button></div>
-    <div id="destination-panel" class="destination" hidden><h3>App destination</h3><p id="app-destination"></p></div>
+    <div id="app-destinations" hidden></div>
     <div id="web-destination-panel" class="web-destination" hidden><h3>Web destination</h3><p id="web-destination"></p></div>
     <p class="safety-note">Only open links from people you trust. App Hopper doesn’t verify the sender, destination, or actions an installed app may perform. Automatic app opening is best-effort; use your usual browser if a messenger blocks it.</p>
     <p class="details-legal"><a href="./imprint.html" data-theme-nav>Imprint</a></p>

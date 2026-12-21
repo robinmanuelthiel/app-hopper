@@ -57,6 +57,31 @@ h2 { font-size: 17px; letter-spacing: -.5px; margin: 0; font-weight: 700; }
 .generator-card { grid-area: card; min-height: 0; }
 .generator-card.resizing { overflow: hidden; }
 .field { margin: 0 0 20px; }
+.platform-options { grid-column: 1 / -1; min-width: 0; border: 1px solid var(--line); border-radius: 12px; }
+.platform-options summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border-radius: 11px; color: var(--green); font-size: 12px; font-weight: 650; cursor: pointer; list-style: none; }
+.platform-options summary::-webkit-details-marker { display: none; }
+.platform-options summary:hover { background: color-mix(in srgb, var(--green) 6%, transparent); }
+.platform-options summary svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.platform-options[open] summary { border-bottom: 1px solid var(--line); border-radius: 11px 11px 0 0; }
+.platform-options[open]:not(.platform-closing) summary svg { transform: rotate(90deg); }
+.platform-options.platform-animating { overflow: clip; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.still) .platform-options summary svg { transition: transform 240ms cubic-bezier(.2, .7, .2, 1); }
+}
+.platform-optional { color: var(--muted); font-weight: 400; }
+.platform-count { margin-inline-start: auto; min-width: 20px; padding: 2px 5px; border-radius: 20px; background: color-mix(in srgb, var(--green) 10%, transparent); text-align: center; font-size: 11px; }
+.platform-content { display: grid; padding: 12px; }
+.platform-help { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+#platform-picker-wrap { margin-top: 12px; }
+#platform-picker { padding-left: 15px; }
+.platform-fields { display: grid; grid-auto-rows: max-content; min-width: 0; }
+.platform-fields.platform-inserting { overflow: clip; }
+.platform-field { min-width: 0; margin-top: 8px; }
+.platform-field:first-child { margin-top: 12px; }
+.platform-field-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.platform-field-heading label { margin: 0; }
+.platform-remove { padding: 6px 0 6px 10px; background: none; border: 0; color: var(--muted); font-size: 11px; cursor: pointer; }
+.platform-remove:hover { text-decoration: underline; }
 label { display: flex; justify-content: space-between; gap: 10px; font-weight: 650; font-size: 12px; margin-bottom: 9px; }
 input, textarea, select { display: block; width: 100%; background: #fafbf8; border: 1px solid #dce3d7; border-radius: 9px; padding: 12px 13px; color: #20352b; font-size: 12px; }
 input:disabled { color: #76806f; background: #eef0ea; cursor: not-allowed; }
