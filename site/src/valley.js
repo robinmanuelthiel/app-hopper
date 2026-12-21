@@ -1,6 +1,7 @@
 // Three seeded print layers. Paint only when the canvas size or the light changes.
 export function paintValley(night) {
   const box = document.querySelector('.meadow').getBoundingClientRect();
+  if (!box.width || !box.height) return;
   const H=430, W=H*box.width/box.height, ratio=Math.min(devicePixelRatio,2)*box.height/H;
   const mobile = box.width < 821;
   const s = Math.min(1.3, W/1500), lightX=mobile?.74:.467;

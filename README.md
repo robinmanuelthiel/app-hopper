@@ -10,14 +10,15 @@ Have Outlook on one computer but not another? You or your agent can combine the 
 
 ## How it works
 
-The landing page is a generator with four fields:
+The landing page is a link generator:
 
-- `app-url`: an app's complete deep link. App Hopper tries opening it automatically and keeps an **Open in App** retry button available.
-- `web-url`: an HTTPS destination. When an app URL is also present, **Open in Web** is a manual choice. Without an app URL, the web destination opens directly.
+- `app-url`: a general app deep link. App Hopper tries the selected app link automatically and keeps an **Open in App** retry button available.
+- `app-url-<platform>`: optional, complete native links to the same item, added under **App links by platform**. Use `windows`, `macos`, `linux`, `chromeos`, `ios`, `ipados`, or `android`. Only an exact OS match overrides the general app link. Use the [platform detection notes](docs/platform-links.md) to understand what the browser can report.
+- `web-url`: an HTTPS destination. If the link contains any app URLs, **Open in Web** is a manual choice, including when none match the device. If the link contains only a web destination (and optionally a hint), it opens directly.
 - `hint`: optional plain text, such as a note path or instructions, with a copy button when the link page is shown. Web-only links skip that page. No Markdown or HTML is interpreted.
 - `app-name`: an optional readable name for the opening heading, especially for custom apps. Known app names are recognized when omitted. Maximum 80 characters, on one line.
 
-All fields are optional, but at least one of `app-url`, `web-url`, or `hint` must be nonempty. An app name alone is not a destination. A hint-only link works too. Links are constructed and resolved entirely from the URL fragment; nothing needs to be registered or saved.
+Include at least one app URL, a web URL, or a hint. An app name alone is not a destination. Links are constructed and resolved entirely from the URL fragment; nothing needs to be registered or saved.
 
 Construct links as text. No code execution is required. Append `#` to the base URL, then join the nonempty `key=encoded-value` fields with `&`:
 

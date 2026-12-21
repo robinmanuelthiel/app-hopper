@@ -119,14 +119,27 @@ Generated from `site/src/templates.js`. Sources document formats, not successful
 - The desktop zoommtg://zoom.us/join?action=join&confno={digits} shape is legacy and best-effort. Zoom staff explicitly describe direct client URI integration as unsupported; do not present it as a stable supported integration or a successful join.
 - Use the original actual HTTPS /j/{same-meeting-id} invitation as web-url, retaining its actual Zoom host and query. HTTPS may show an app-choice page; browser join depends on host policy.
 - Default to no native pwd and let the app prompt. Only retain native pwd from an already-working authorized native URI. Never translate an opaque HTTPS invite pwd token into plaintext or the reverse: percent encoding is not Zoom’s encoded-password format. Do not put secrets in shared links or hints.
-- Exclude start/host/ZAK, webinar, registrant, and other action routes. Do not automatically substitute the mobile zoomus scheme. The installed desktop client, browser policy, meeting access, and account requirements still apply.
+- The example shows a reported Windows/iOS split for joining the same meeting. Use app-url-windows and app-url-ios only for links verified with those clients; omit the general app-url unless you have a known general link. Do not copy these schemes to other OS fields or infer one native link from the other.
+- Exclude start/host/ZAK, webinar, registrant, and other action routes. The installed client, browser policy, meeting access, and account requirements still apply.
 
 - [Zoom client support](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0060732): Current support search snippet references zoommtg; full article availability varies.
 - [Zoom client URL scheme discussion](https://devforum.zoom.us/t/which-zoom-client-url-schemes-parameters-are-required/33484): Vendor-staff legacy join format evidence.
+- [Zoom desktop and mobile join URLs](https://devforum.zoom.us/t/document-the-windows-protocol-zoomus-url/88522/2): Developer-forum examples for the two legacy schemes, not a supported integration guarantee.
+- [Launch the Zoom client from iOS](https://developers.zoom.us/docs/meeting-sdk/ios/resource/launch-zoom-client-from-your-app/): Zoom documents the zoomus scheme for iOS, not the legacy exact-meeting parameters.
 - [Zoom native password discussion](https://devforum.zoom.us/t/password-bug-with-zoommtg/32808): Native password handling is not the opaque HTTPS invite token format.
 - [Unsupported direct URI integration](https://devforum.zoom.us/t/is-there-a-documentation-of-the-zoommtg-parameters/67755): Vendor staff explicitly call this unsupported.
 - [Zoom scheme support limits](https://devforum.zoom.us/t/zoom-url-scheme-query/50832): Further vendor-staff statement that this integration is unsupported.
 - [Encoded meeting invite passwords](https://devforum.zoom.us/t/ability-to-include-password-on-url-using-get-parameter/11818): Opaque invite pwd tokens must not be guessed from a passcode.
+
+## Google Maps
+
+- For native Street View at the same coordinates, Google documents different formats on iOS and Android. Put each into its own OS field; neither is a general app-url. Use the iOS scheme on iPadOS only if verified there.
+- Google recommends its universal HTTPS Maps URLs for normal cross-platform use. For Street View without a verified native handoff, use the same panorama URL as a web-only App Hopper link. Google Maps may pick nearby imagery or handle its HTTPS URL in the app.
+- This template is limited to Street View coordinates. Android’s documentation describes an app intent; opening it from a browser requires an installed, browser-accessible handler and should be tested on the target device. Do not claim the native apps opened based on the documentation alone.
+
+- [Google Maps URL scheme for iOS](https://developers.google.com/maps/documentation/urls/ios-urlscheme#display-a-street-view-panorama): Official comgooglemaps Street View example at 46.414382,10.013988.
+- [Google Maps Intents for Android](https://developer.android.com/guide/components/google-maps-intents?hl=en): Official google.streetview:cbll intent example at the same coordinates; native intent documentation, not browser interoperability.
+- [Cross-platform Google Maps URLs](https://developers.google.com/maps/documentation/urls/get-started#street-view-action): Official HTTPS panorama URL and recommended universal alternative.
 
 ## Apple Maps
 

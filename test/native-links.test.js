@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TEMPLATES, getTemplate, templateInput } from '../site/src/templates.js';
-import { appName, createLink, parseLink, validateLink } from '../site/src/links.js';
+import { PLATFORM_FIELDS, appName, createLink, parseLink, validateLink } from '../site/src/links.js';
 
 const BASE = 'https://example.github.io/app-hopper/';
 const PAGE = '00000000000040008000000000000000';
@@ -16,9 +16,9 @@ function roundTrip(input) {
   return wrapped.hash;
 }
 
-test('the catalog contains all twelve additions with known names, source evidence, and same-item examples', () => {
-  const ids = ['notion', 'todoist', 'spotify', 'figma', 'miro', 'word', 'excel', 'powerpoint', 'teams', 'vscode', 'zoom', 'apple-maps'];
-  assert.equal(TEMPLATES.length, 15);
+test('the catalog contains sourced templates with recognized schemes and same-item examples', () => {
+  const ids = ['notion', 'todoist', 'spotify', 'figma', 'miro', 'word', 'excel', 'powerpoint', 'teams', 'vscode', 'zoom', 'google-maps', 'apple-maps'];
+  assert.equal(TEMPLATES.length, 16);
   for (const id of ids) {
     const template = getTemplate(id);
     assert.ok(template.sources.length, `${id}: format evidence`);
@@ -27,7 +27,9 @@ test('the catalog contains all twelve additions with known names, source evidenc
       assert.ok(source.title && source.note);
     }
     const example = templateInput(id, template.example);
-    assert.equal(appName(example['app-url']), template.name);
+    const native = ['app-url', ...PLATFORM_FIELDS].map(key => example[key]).filter(Boolean);
+    assert.ok(native.length, `${id}: at least one app destination`);
+    for (const url of native) assert.equal(appName(url), template.name);
     if (id !== 'vscode') assert.ok(example['web-url']);
     roundTrip(example);
   }
@@ -113,7 +115,7 @@ test('VS Code opens absolute POSIX/Windows paths and Insiders without inventing 
 test('Zoom preserves the original invitation host/query without translating its opaque pwd token', () => {
   const input = { ...getTemplate('zoom').example, 'web-url': 'https://example.zoom.us/j/00000000000?pwd=FICTIONAL_OPAQUE_TOKEN&omn=00000' };
   roundTrip(templateInput('zoom', input));
-  assert.equal(new URL(input['app-url']).searchParams.has('pwd'), false);
+  for (const key of ['app-url-windows', 'app-url-ios']) assert.equal(new URL(input[key]).searchParams.has('pwd'), false);
   assert.equal(getTemplate('zoom').fields['app-url'].warning, undefined);
   assert.match(getTemplate('zoom').guidance.join(' '), /legacy and best-effort/i);
   assert.match(getTemplate('zoom').guidance.join(' '), /Never translate an opaque HTTPS invite pwd token/);
@@ -142,6 +144,7 @@ const rejected = {
   teams: ['msteams:https://teams.microsoft.com/l/chat/EXAMPLE/conversations', 'msteams://teams.live.com/l/chat/EXAMPLE/conversations', 'msteams://teams.microsoft.com/l/chat/0/0?users=example%40example.com', 'msteams://teams.microsoft.com/l/call/0/0?users=example%40example.com', 'msteams://teams.microsoft.com/l/meeting/new', 'msteams://teams.microsoft.com/l/app/EXAMPLE', 'msteams://teams.microsoft.com/l/chat/EXAMPLE/conversations?message=Prefilled', `msteams://teams.microsoft.com/l/channel/${CHANNEL}/Example?groupId=${GROUP}&tenantId=invalid`, `msteams://teams.microsoft.com/l/channel/${CHANNEL}/Example?groupId=${GROUP}&tenantId=${TENANT}&tenantId=${TENANT}`],
   vscode: ['vscode://publisher.extension/command', 'vscode://vscode.git/clone?url=https://example.com/repo', 'vscode://settings/Example', 'vscode://vscode-remote/Example', 'vscode://file/', 'vscode://file/c:relative', 'vscode://file/Example/README.md:0', 'vscode://file/Example/README.md:12:0', 'vscode://file/Example/README.md:-1', 'vscode://file/Example/README.md?command=run', 'vscode://file/Example/README.md#command'],
   zoom: ['zoommtg://zoom.us/start?action=start&confno=00000000000', 'zoommtg://zoom.us/join?action=join&confno=abc', 'zoommtg://zoom.us/join?action=join&confno=1&confno=2', 'zoommtg://zoom.us/join?action=join&confno=1&zak=EXAMPLE', 'zoommtg://zoom.us/join?action=join&confno=1&uname=Prefilled', 'zoommtg://zoom.us/join?action=host&confno=1', 'zoommtg://example.zoom.us/join?action=join&confno=1', 'zoommtg://zoom.us:123/join?action=join&confno=1'],
+  'google-maps': ['comgooglemaps://?center=91,0&mapmode=streetview', 'comgooglemaps://?center=0,0&mapmode=standard', 'comgooglemaps://foo?center=0,0&mapmode=streetview', 'comgooglemaps://?center=0,0&center=1,1&mapmode=streetview', 'google.streetview:foo=0,0', 'google.streetview:cbll=0,181', 'google.streetview:cbll=0,0?extra=value', 'google.streetview:cbll=0,0#fragment'],
   'apple-maps': ['maps://maps.apple.com/?ll=0,0', 'maps:///?ll=0,0', 'maps://?ll=91,0', 'maps://?ll=0,-181', 'maps://?ll=NaN,0', 'maps://?ll=Infinity,0', 'maps://?ll=1e999,0', 'maps://?ll=,0', 'maps://?ll=0,0,0', 'maps://?ll=0,0&ll=1,1', 'maps://?ll=0,0&daddr=1,1', 'maps://?ll=0,0&report=issue'],
 };
 

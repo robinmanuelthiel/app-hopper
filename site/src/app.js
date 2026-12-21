@@ -1,4 +1,4 @@
-import { appName, createLink, parseLink } from './links.js';
+import { APP_TARGETS, appName, createLink, detectPlatform, hasAppUrl, parseLink, selectAppUrl } from './links.js';
 import { TEMPLATES, getTemplate, templateInput, templateValues } from './templates.js';
 
 const $ = id => document.getElementById(id);
@@ -39,9 +39,15 @@ function resizeCard(update) {
   animation.addEventListener('cancel', cleanup, { once: true });
 }
 
-window.addEventListener('resize', () => cardAnimation?.cancel());
+window.addEventListener('resize', () => {
+  cardAnimation?.cancel();
+  finishPlatformAnimation();
+  cancelPlatformInsertion();
+});
 reducedMotion.addEventListener('change', () => {
   cardAnimation?.cancel();
+  finishPlatformAnimation();
+  cancelPlatformInsertion();
   hopperFlight?.cancel();
   generator.classList.remove('headline-drawing');
 });
@@ -53,6 +59,142 @@ for (const template of TEMPLATES) {
   $('template').append(option);
 }
 
+const platformOptions = $('platform-options');
+const platformSummary = platformOptions.querySelector('summary');
+const platformContent = platformOptions.querySelector('.platform-content');
+const platformRows = $('platform-fields');
+const platformPicker = $('platform-picker');
+const platformPickerWrap = $('platform-picker-wrap');
+const platformTiming = { duration: 240, easing: 'cubic-bezier(.2, .7, .2, 1)' };
+let platformAnimation;
+let platformInsertion;
+
+function platformMotionAllowed() {
+  return !reducedMotion.matches && !document.documentElement.classList.contains('still');
+}
+
+function setPlatformOpen(open, animate = false) {
+  const before = animate ? platformOptions.getBoundingClientRect().height : 0;
+  platformAnimation?.cancel();
+  platformAnimation = null;
+  platformOptions.classList.remove('platform-animating', 'platform-closing');
+  platformContent.inert = false;
+  platformOptions.open = open;
+  if (!before || !platformMotionAllowed()) return;
+
+  const after = platformOptions.getBoundingClientRect().height;
+  if (Math.abs(after - before) < 1) return;
+  // Keep the native details content visible until the closing animation ends.
+  platformOptions.open = true;
+  platformOptions.classList.add('platform-animating');
+  platformOptions.classList.toggle('platform-closing', !open);
+  platformContent.inert = !open;
+  const animation = platformOptions.animate(
+    [{ height: `${before}px` }, { height: `${after}px` }],
+    { ...platformTiming, fill: 'both' },
+  );
+  platformAnimation = animation;
+  animation.addEventListener('finish', () => {
+    if (platformAnimation === animation) setPlatformOpen(open);
+  }, { once: true });
+}
+
+function finishPlatformAnimation() {
+  if (platformAnimation) setPlatformOpen(!platformOptions.classList.contains('platform-closing'));
+}
+
+platformSummary.addEventListener('click', event => {
+  event.preventDefault();
+  setPlatformOpen(!platformOptions.open || platformOptions.classList.contains('platform-closing'), true);
+});
+
+function cancelPlatformInsertion() {
+  platformInsertion?.cancel();
+  platformInsertion = null;
+  platformRows.classList.remove('platform-inserting');
+}
+
+function updatePlatformPicker() {
+  const available = Object.entries(APP_TARGETS).filter(([target]) => !$('app-url-' + target));
+  platformPicker.replaceChildren(new Option('+ Add a platform', ''));
+  platformPicker.options[0].disabled = true;
+  for (const [target, name] of available) platformPicker.add(new Option(name, target));
+  platformPickerWrap.hidden = !available.length;
+  $('platform-count').textContent = platformRows.childElementCount;
+  $('platform-count').hidden = !platformRows.childElementCount;
+}
+
+function addPlatform(target, value = '') {
+  const key = `app-url-${target}`;
+  const name = APP_TARGETS[target];
+  const field = document.createElement('div');
+  field.className = 'platform-field';
+  const heading = document.createElement('div');
+  heading.className = 'platform-field-heading';
+  const label = document.createElement('label');
+  label.htmlFor = key;
+  label.textContent = name;
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.className = 'platform-remove';
+  remove.textContent = 'Remove';
+  remove.setAttribute('aria-label', `Remove ${name} app link`);
+  remove.addEventListener('click', () => {
+    cancelPlatformInsertion();
+    resizeCard(() => {
+      field.remove();
+      updatePlatformPicker();
+      clearResult();
+    });
+    platformPicker.focus();
+  });
+  const input = document.createElement('input');
+  input.id = key;
+  input.name = key;
+  input.type = 'text';
+  input.value = value;
+  input.placeholder = getTemplate(selectedTemplate).example?.[key] ?? 'myapp://open/item/123';
+  input.setAttribute('aria-describedby', 'platform-help');
+  input.inputMode = 'url';
+  input.spellcheck = false;
+  input.autocapitalize = 'off';
+  heading.append(label, remove);
+  field.append(heading, input);
+  platformRows.append(field);
+  return input;
+}
+
+platformPicker.addEventListener('change', () => {
+  const target = platformPicker.value;
+  if (!Object.hasOwn(APP_TARGETS, target) || $('app-url-' + target)) return;
+  let before = platformRows.getBoundingClientRect().height;
+  const pickerSpace = platformPickerWrap.getBoundingClientRect().height + parseFloat(getComputedStyle(platformPickerWrap).marginTop);
+  cancelPlatformInsertion();
+  const input = addPlatform(target);
+  updatePlatformPicker();
+  if (platformPickerWrap.hidden) before += pickerSpace;
+  const after = platformRows.getBoundingClientRect().height;
+  if (!platformMotionAllowed() || Math.abs(after - before) < 1) {
+    input.focus();
+    return;
+  }
+
+  platformRows.classList.add('platform-inserting');
+  const animation = platformRows.animate(
+    [{ height: `${before}px` }, { height: `${after}px` }],
+    platformTiming,
+  );
+  platformInsertion = animation;
+  input.focus({ preventScroll: true });
+  animation.addEventListener('finish', () => {
+    if (platformInsertion !== animation) return;
+    cancelPlatformInsertion();
+    if (document.activeElement === input && platformOptions.open && !platformContent.inert) {
+      input.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }, { once: true });
+});
+
 function clearResult() {
   form.hidden = false;
   $('result').hidden = true;
@@ -62,8 +204,10 @@ function clearResult() {
 }
 
 function showTemplate() {
+  cancelPlatformInsertion();
   const template = getTemplate(selectedTemplate);
-  const values = templateValues(template.id, drafts.get(template.id));
+  const draft = drafts.get(template.id);
+  const values = templateValues(template.id, draft);
   $('template').value = template.id;
   for (const [key, field] of Object.entries(template.fields)) {
     const input = $(key === 'hint' ? 'hint-input' : key);
@@ -82,6 +226,13 @@ function showTemplate() {
     ].filter(Boolean).join(' '));
     input.value = values[key];
   }
+  platformRows.replaceChildren();
+  for (const target of Object.keys(APP_TARGETS)) {
+    const key = `app-url-${target}`;
+    if (Object.hasOwn(values, key)) addPlatform(target, values[key]);
+  }
+  setPlatformOpen(!!platformRows.childElementCount);
+  updatePlatformPicker();
   clearResult();
 }
 
@@ -112,7 +263,9 @@ function reset() {
   $('app-link').hidden = true;
   $('web-link').hidden = true;
   $('hint-panel').hidden = true;
-  $('destination-panel').hidden = true;
+  $('launch-card').hidden = true;
+  $('app-destinations').replaceChildren();
+  $('app-destinations').hidden = true;
   $('web-destination-panel').hidden = true;
   $('app-link').removeAttribute('href');
   $('web-link').removeAttribute('href');
@@ -138,7 +291,9 @@ function render() {
     return;
   }
 
-  if (!link['app-url'] && link['web-url']) {
+  const hasNative = hasAppUrl(link);
+  const appUrl = selectAppUrl(link, detectPlatform(navigator));
+  if (!hasNative && link['web-url']) {
     window.location.replace(link['web-url']);
     return;
   }
@@ -146,17 +301,27 @@ function render() {
   launcher.hidden = false;
   document.body.classList.add('launch-mode');
   document.title = 'Your next hop · App Hopper';
-  $('launch-title').textContent = link['app-url'] ? `Opening ${appName(link['app-url'], link['app-name'])}…` : 'Your next hop.';
+  $('launch-title').textContent = appUrl ? `Opening ${appName(appUrl, link['app-name'])}…` : 'Your next hop.';
   $('launch-title').title = $('launch-title').textContent;
-  $('launch-description').textContent = link['app-url']
+  $('launch-description').textContent = appUrl
     ? link['web-url'] ? 'No app opened? Tap below, or choose Open in Web.' : 'No app opened? Tap Open in App to try again.'
-    : 'A little context to help you find your way.';
+    : hasNative ? 'This link has no app destination for your device.' : 'A little context to help you find your way.';
 
-  if (link['app-url']) {
-    $('app-link').href = link['app-url'];
+  if (appUrl) {
+    $('app-link').href = appUrl;
     $('app-link').hidden = false;
-    $('app-destination').textContent = link['app-url'];
-    $('destination-panel').hidden = false;
+  }
+  for (const [key, name] of [['app-url', 'App destination'], ...Object.entries(APP_TARGETS).map(([target, name]) => [`app-url-${target}`, name])]) {
+    if (!link[key]) continue;
+    const entry = document.createElement('div');
+    const heading = document.createElement('h3');
+    heading.textContent = name;
+    const value = document.createElement('p');
+    value.textContent = link[key];
+    entry.className = 'destination';
+    entry.append(heading, value);
+    $('app-destinations').append(entry);
+    $('app-destinations').hidden = false;
   }
   if (link['web-url']) {
     $('web-link').href = link['web-url'];
@@ -170,11 +335,12 @@ function render() {
     $('hint').textContent = link.hint;
     $('hint-panel').hidden = false;
   }
+  $('launch-card').hidden = !(appUrl || link['web-url'] || link.hint);
 
   // Give the fallback UI a chance to paint before leaving for an external app.
-  if (link['app-url']) requestAnimationFrame(() => requestAnimationFrame(() => {
+  if (appUrl) requestAnimationFrame(() => requestAnimationFrame(() => {
     if (window.location.hash === requestedHash && !launcher.hidden) {
-      try { window.location.assign(link['app-url']); }
+      try { window.location.assign(appUrl); }
       catch { /* The visible retry and web links remain usable if launching is blocked. */ }
     }
   }));
@@ -205,7 +371,7 @@ $('edit-link').addEventListener('click', () => {
 });
 
 form.addEventListener('input', event => {
-  if (event.target !== $('template')) resizeCard(clearResult);
+  if (event.target !== $('template') && event.target !== platformPicker) resizeCard(clearResult);
 });
 
 document.addEventListener('click', event => {

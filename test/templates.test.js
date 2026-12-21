@@ -27,6 +27,15 @@ test('specialized form names default only when no draft value exists', () => {
   }
 });
 
+test('platform templates start with empty fields without restoring removed draft fields', () => {
+  const fields = values => Object.fromEntries(Object.entries(values).filter(([key]) => key.startsWith('app-url-')));
+  assert.deepEqual(fields(templateValues('generic')), {});
+  assert.deepEqual(fields(templateValues('zoom')), { 'app-url-windows': '', 'app-url-ios': '' });
+  assert.deepEqual(fields(templateValues('google-maps')), { 'app-url-ios': '', 'app-url-android': '' });
+  const draft = { 'app-url-ios': getTemplate('google-maps').example['app-url-ios'] };
+  assert.deepEqual(fields(templateValues('google-maps', draft)), draft);
+});
+
 test('form examples resolve name defaults without changing the catalog examples', () => {
   for (const template of TEMPLATES) {
     const values = templateValues(template.id, template.example);
@@ -170,6 +179,7 @@ test('App URL help explains Generic schemes and shows concise shapes for named t
     excel: 'ms-excel:ofv|u|https://', powerpoint: 'ms-powerpoint:ofv|u|https://',
     teams: 'msteams://teams.microsoft.com/l/channel/', vscode: 'vscode://file/',
     zoom: 'zoommtg://zoom.us/join?action=join&confno=', 'apple-maps': 'maps://?ll=',
+    'google-maps': 'comgooglemaps://?center=',
   };
   assert.equal(Object.keys(shapes).length, TEMPLATES.length - 1);
   for (const template of TEMPLATES) {

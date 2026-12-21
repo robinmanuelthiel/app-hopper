@@ -1,6 +1,6 @@
 ---
 name: app-hopper
-description: Use App Hopper by default whenever you include a link to a specific item in an app, even if the user did not ask for a link. Examples include emails, notes, tasks, issues, documents, and files. Use it even for web-only item links. Skip ordinary websites and app homepages.
+description: Use App Hopper by default whenever you include a link to a specific item in an app, even for web-only item links. Usually one native link is enough; add OS-specific links only when an app needs different URLs on different platforms. Skip ordinary websites and app homepages.
 ---
 
 # App Hopper links
@@ -17,10 +17,20 @@ No code, script, or tool execution is needed. Compose this HTTPS URL directly:
 https://hopinto.app/#app-url={encoded-app-url}&web-url={encoded-web-url}&hint={encoded-hint}&app-name={encoded-app-name}
 ```
 
-- Include only fields that have values. At least one of `app-url`, `web-url`, or `hint` is required; `app-name` alone is not a destination.
+- Include only fields that have values. At least one app URL, a `web-url`, or a `hint` is required; `app-name` alone is not a destination.
 - `app-name` is an optional readable name for the “Opening …” heading, particularly for Generic/custom apps. Without it, known apps use their recognized name; unknown apps use their scheme name. Keep it to 80 characters on one line.
 - Use actual destinations and available context. Never invent email IDs, vault names, or file paths. Add a `hint` if you have context worth sharing alongside the link, such as a title or a file path. Keep hints to 2,000 characters and each URL to 16,384 characters. Do not include secrets.
 - Choose the matching template below, or Generic. The template ID is not a URL field.
+
+### Add native links by operating system
+
+**Normally omit OS-specific fields.** Use one known general `app-url` and the matching HTTPS `web-url`, or just `web-url` if that's all you have. Do not duplicate a general link across platforms. Only add OS-specific fields when you have evidence that the app needs different native URLs for the same item across platforms.
+
+One App Hopper link can carry those variants: `app-url-windows`, `app-url-macos`, `app-url-linux`, `app-url-chromeos`, `app-url-ios`, `app-url-ipados`, or `app-url-android`. Encode each complete URL independently and join the applicable fields into the same fragment. Keep `app-url` only if it is a known general fallback; matching OS fields override it. iOS and iPadOS are separate: if a platform-specific variant is verified on both, specify it in both.
+
+- **Different native formats documented:** Google Maps Street View uses `comgooglemaps://?center=…&mapmode=streetview` on iOS and the `google.streetview:cbll=…` intent on Android for the same position. Use separate fields when supplying both native formats. Google recommends a universal HTTPS URL in most cases; prefer it when native handoff is not verified. See the Google Maps template.
+- **Reported, not guaranteed:** Zoom meeting links have been reported with `zoommtg:` on Windows and `zoomus:` on mobile. Follow the Zoom template only for verified clients; don't assume either scheme is mandatory or sufficient. For Outlook and Notion, don't infer different OS URLs without exact-item evidence.
+- **Different schemes don't prove equivalent actions:** [Microsoft's documentation](https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remote-desktop-uri) for Windows `ms-rd:` and macOS/iOS/Android `rdp://` describes different operations, not a verified pair of links to the same desktop. Don't translate one into the other or add a subscription as a fallback.
 
 ### Encoding by substitution
 
@@ -56,7 +66,8 @@ Return a clickable Markdown link with a meaningful label, such as `[Open note](G
 
 ## Behavior and privacy
 
-- An `app-url` triggers a best-effort automatic app-opening attempt. The link page retains an Open in App retry button and offers Open in Web only when `web-url` exists. It never automatically switches to the browser after attempting an app. If there is a `web-url` but no `app-url`, the HTTPS destination opens directly and the link page (including any hint) is skipped.
+- App Hopper uses local browser signals to choose an exact OS match or, if there isn't one, the general `app-url`. OS detection is best-effort, not a check for installed apps. It tries at most one native link and keeps a retry button for it. It doesn't try an unrelated platform.
+- When app URLs are present, Open in Web is a manual choice if `web-url` exists, even if no app URL matches. If no app URLs are included, a `web-url` opens directly and the link page (including any hint) is skipped.
 - The link page shows a copyable Hint box only when the link includes a non-blank hint.
 - Generated links are not saved by App Hopper. URL fragments are not sent in hosting HTTP requests, but are not encrypted: the full link may be visible to its recipients, messenger, browser history, or extensions.
 - App Hopper does not detect whether an app is installed, read email or notes, grant access, verify a sender, or verify arbitrary app-handler actions. Use trusted destinations. Never publish private content merely to create a fallback.
@@ -471,7 +482,8 @@ https://hopinto.app/#app-url=vscode%3A%2F%2Ffile%2Fc%3A%2FExample%2Fproject%2FRE
 Field template:
 
 ```text
-app-url: zoommtg://zoom.us/join?action=join&confno={numeric-meeting-id}
+app-url-windows: zoommtg://zoom.us/join?action=join&confno={numeric-meeting-id}
+app-url-ios: zoomus://zoom.us/join?confno={same-meeting-id}
 web-url: https://{actual-zoom-host}/j/{same-meeting-id}{original-query}
 hint: {non-secret-meeting-context}
 ```
@@ -479,13 +491,15 @@ hint: {non-secret-meeting-context}
 - The desktop zoommtg://zoom.us/join?action=join&confno={digits} shape is legacy and best-effort. Zoom staff explicitly describe direct client URI integration as unsupported; do not present it as a stable supported integration or a successful join.
 - Use the original actual HTTPS /j/{same-meeting-id} invitation as web-url, retaining its actual Zoom host and query. HTTPS may show an app-choice page; browser join depends on host policy.
 - Default to no native pwd and let the app prompt. Only retain native pwd from an already-working authorized native URI. Never translate an opaque HTTPS invite pwd token into plaintext or the reverse: percent encoding is not Zoom’s encoded-password format. Do not put secrets in shared links or hints.
-- Exclude start/host/ZAK, webinar, registrant, and other action routes. Do not automatically substitute the mobile zoomus scheme. The installed desktop client, browser policy, meeting access, and account requirements still apply.
+- The example shows a reported Windows/iOS split for joining the same meeting. Use app-url-windows and app-url-ios only for links verified with those clients; omit the general app-url unless you have a known general link. Do not copy these schemes to other OS fields or infer one native link from the other.
+- Exclude start/host/ZAK, webinar, registrant, and other action routes. The installed client, browser policy, meeting access, and account requirements still apply.
 
 Example fields:
 
 ```json
 {
-  "app-url": "zoommtg://zoom.us/join?action=join&confno=00000000000",
+  "app-url-windows": "zoommtg://zoom.us/join?action=join&confno=00000000000",
+  "app-url-ios": "zoomus://zoom.us/join?confno=00000000000",
   "web-url": "https://zoom.us/j/00000000000",
   "hint": "Fictional demo meeting"
 }
@@ -494,7 +508,39 @@ Example fields:
 Example App Hopper URL:
 
 ```text
-https://hopinto.app/#app-url=zoommtg%3A%2F%2Fzoom.us%2Fjoin%3Faction%3Djoin%26confno%3D00000000000&web-url=https%3A%2F%2Fzoom.us%2Fj%2F00000000000&hint=Fictional+demo+meeting
+https://hopinto.app/#web-url=https%3A%2F%2Fzoom.us%2Fj%2F00000000000&hint=Fictional+demo+meeting&app-url-windows=zoommtg%3A%2F%2Fzoom.us%2Fjoin%3Faction%3Djoin%26confno%3D00000000000&app-url-ios=zoomus%3A%2F%2Fzoom.us%2Fjoin%3Fconfno%3D00000000000
+```
+
+### Google Maps
+
+Field template:
+
+```text
+app-url-ios: comgooglemaps://?center={latitude},{longitude}&mapmode=streetview
+app-url-android: google.streetview:cbll={same-latitude},{same-longitude}
+web-url: https://www.google.com/maps/@?api=1&map_action=pano&viewpoint={same-latitude}%2C{same-longitude}
+hint: {place-context}
+```
+
+- For native Street View at the same coordinates, Google documents different formats on iOS and Android. Put each into its own OS field; neither is a general app-url. Use the iOS scheme on iPadOS only if verified there.
+- Google recommends its universal HTTPS Maps URLs for normal cross-platform use. For Street View without a verified native handoff, use the same panorama URL as a web-only App Hopper link. Google Maps may pick nearby imagery or handle its HTTPS URL in the app.
+- This template is limited to Street View coordinates. Android’s documentation describes an app intent; opening it from a browser requires an installed, browser-accessible handler and should be tested on the target device. Do not claim the native apps opened based on the documentation alone.
+
+Example fields:
+
+```json
+{
+  "app-url-ios": "comgooglemaps://?center=46.414382,10.013988&mapmode=streetview",
+  "app-url-android": "google.streetview:cbll=46.414382,10.013988",
+  "web-url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=46.414382%2C10.013988",
+  "hint": "Street View example · Swiss Alps"
+}
+```
+
+Example App Hopper URL:
+
+```text
+https://hopinto.app/#web-url=https%3A%2F%2Fwww.google.com%2Fmaps%2F%40%3Fapi%3D1%26map_action%3Dpano%26viewpoint%3D46.414382%252C10.013988&hint=Street+View+example+%C2%B7+Swiss+Alps&app-url-ios=comgooglemaps%3A%2F%2F%3Fcenter%3D46.414382%2C10.013988%26mapmode%3Dstreetview&app-url-android=google.streetview%3Acbll%3D46.414382%2C10.013988
 ```
 
 ### Apple Maps
