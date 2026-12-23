@@ -116,9 +116,10 @@ function cancelPlatformInsertion() {
 
 function updatePlatformPicker() {
   const available = Object.entries(APP_TARGETS).filter(([target]) => !$('app-url-' + target));
-  platformPicker.replaceChildren(new Option('+ Add a platform', ''));
-  platformPicker.options[0].disabled = true;
-  for (const [target, name] of available) platformPicker.add(new Option(name, target));
+  // Keep the reset option selectable so native iOS pickers don't default to Windows.
+  const prompt = new Option('+ Add a platform', '', true, true);
+  platformPicker.replaceChildren(prompt, ...available.map(([target, name]) => new Option(name, target)));
+  platformPicker.value = '';
   platformPickerWrap.hidden = !available.length;
   $('platform-count').textContent = platformRows.childElementCount;
   $('platform-count').hidden = !platformRows.childElementCount;
