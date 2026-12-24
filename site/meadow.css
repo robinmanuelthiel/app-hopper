@@ -14,6 +14,8 @@
   color-scheme:dark;
 }
 ::selection {background:#c9e990;color:#123520}
+/* A dragged card can leave the viewport without widening the homepage. */
+:root:has(#generator:not([hidden])) {overflow-x:clip}
 body:has(.meadow) {min-height:max(100svh,688px);position:relative;isolation:isolate;overflow-x:clip}
 .sky,.paper,.meadow {position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .sky {z-index:-4;background:linear-gradient(180deg,#f2f5ed 0%,#f2f5ed 65%,#eef2e6 100%)}
@@ -175,7 +177,7 @@ dialog::backdrop {background:#132a2170;backdrop-filter:blur(7px)}
 .dusk .examples a {text-decoration-color:color-mix(in srgb,currentColor 52%,transparent);transition:color .2s,text-decoration-color .2s}
 .dusk .examples a:is(:hover,:focus-visible) {color:#f1ffd9;text-decoration-color:var(--accent)}
 .chat-comparison {grid-area:demo;width:min(100%,430px);margin:clamp(24px,3.2svh,32px) 0 0;scroll-margin-top:16px;pointer-events:auto}
-.comparison-flow {--comparison-avatar-size:28px;--comparison-avatar-gap:7px;display:grid;padding:4px 3px 5px 0}
+.comparison-flow {display:grid;padding:4px 3px 5px 0}
 .comparison-bubble {align-self:start;padding:12px 14px;border:1px solid var(--line);border-radius:5px 15px 15px 15px;background:var(--surface);box-shadow:0 4px 16px #172e1814;font-size:13px;line-height:1.42;rotate:var(--comparison-tilt)}
 .comparison-before {--comparison-tilt:-1.65deg;transform-origin:top left;position:relative;margin-inline-end:18px;border-color:color-mix(in srgb,var(--line) 55%,var(--accent));background:color-mix(in srgb,color-mix(in srgb,var(--pale) 90%,var(--accent)) 64%,var(--surface))}
 .comparison-before p {opacity:.9}
@@ -183,15 +185,15 @@ dialog::backdrop {background:#132a2170;backdrop-filter:blur(7px)}
 .comparison-draggable {cursor:grab;touch-action:pinch-zoom;user-select:none}
 .comparison-draggable .comparison-link {cursor:pointer}
 .comparison-reveal {position:absolute;inset-block-start:4px;inset-inline-end:6px}
-.comparison-reveal:not(:focus-visible) {width:1px;height:1px;padding:0;clip-path:inset(50%);pointer-events:none}
+.comparison-reveal:not(:focus-visible) {width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);pointer-events:none}
 .comparison-reveal:focus-visible {padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--green);font-size:11px}
 .comparison-dragging {cursor:grabbing}
 .comparison-stacked .comparison-panel {grid-area:1/1}
 .comparison-stacked .comparison-after {margin-block-start:var(--comparison-cover-start)}
 .comparison-bubble p {margin:0}
-.comparison-bubble .comparison-agent {margin:0 0 6px;color:var(--muted);font-size:11px;font-weight:650}
+.comparison-bubble .comparison-agent {display:flex;align-items:center;gap:6px;margin:0 0 6px;color:var(--muted);font-size:11px;font-weight:650}
 .comparison-before .comparison-agent {color:var(--green)}
-.comparison-agent svg {position:absolute;inset-block-start:0;inset-inline-end:calc(100% + var(--comparison-avatar-gap));width:var(--comparison-avatar-size);height:var(--comparison-avatar-size);padding:4px;border:1px solid var(--line);border-radius:50%;background:var(--pale);color:var(--green);fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.comparison-agent svg {flex:none;width:22px;height:22px;padding:4px;border:1px solid var(--line);border-radius:50%;background:var(--pale);color:var(--green);fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
 .comparison-bubble .comparison-recommendation {color:var(--muted)}
 .comparison-link {color:var(--green);text-decoration:underline;text-underline-offset:.19em;white-space:nowrap}
 .comparison-link:is(:hover,:focus-visible) {text-decoration-thickness:.11em}
@@ -360,7 +362,6 @@ body:not(:has(.meadow)) {background:radial-gradient(ellipse 80% 700px at 15% 0,#
   body:has(#generator:not([hidden])) .generator-card {grid-area:3/1/4/2;align-self:start}
   #generator>.examples {grid-area:4/1/5/2;width:min(calc(100% - 46px),540px);margin:24px auto 0}
   .chat-comparison {grid-area:5/1/6/2;width:min(calc(100% - 46px),430px);margin-inline:max(23px,calc((100% - 540px)/2)) 0}
-  .comparison-flow {--comparison-avatar-size:18px;--comparison-avatar-gap:4px}
   body:has(#generator:not([hidden])) footer {grid-area:6/1/7/2}
   .app-main:has(#generator:not([hidden])),#generator:not([hidden]) {display:contents}
   .intro {order:1;margin:0 auto;width:min(calc(100% - 46px),540px);padding:20px 0 0;position:relative}
