@@ -143,6 +143,17 @@ test('public try-it links open the same-item launch page with meaningful hints a
   }
 });
 
+test('all four chat links open the homepage Spotify example', async () => {
+  const source = await html('index.html');
+  const demo = source.match(/<section class="chat-comparison"[\s\S]*?<\/section>/)?.[0];
+  const spotify = source.match(/<a href="([^"]+)"[^>]*>Spotify link<\/a>/)?.[1];
+  assert.ok(demo);
+  assert.ok(spotify);
+  const links = [...demo.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)];
+  assert.deepEqual(links.map(([, href, label]) => [label, href]),
+    ['Open in Desktop', 'Open on Mobile', 'Open in Web', 'Open'].map(label => [label, spotify]));
+});
+
 test('local navigation and assets resolve within a project-base deployment', async () => {
   for (const page of pages) {
     for (const [, value] of (await html(page)).matchAll(/(?:href|src)="([^"]+)"/g)) {

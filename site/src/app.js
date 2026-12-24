@@ -276,7 +276,7 @@ function render() {
   reset();
   const requestedHash = window.location.hash;
   let link;
-  try { link = parseLink(requestedHash); }
+  try { link = requestedHash === '#chat-demo' ? null : parseLink(requestedHash); }
   catch (error) {
     $('invalid').hidden = false;
     $('invalid-message').textContent = error.message;
@@ -289,6 +289,11 @@ function render() {
     homepageShown = true;
     generator.hidden = false;
     document.title = homeTitle;
+    if (requestedHash === '#chat-demo') {
+      requestAnimationFrame(() => {
+        if (window.location.hash === requestedHash) $('chat-demo').scrollIntoView({ block: 'nearest' });
+      });
+    }
     return;
   }
 
@@ -494,3 +499,91 @@ for (const button of document.querySelectorAll('[data-home]')) {
 window.addEventListener('hashchange', render);
 showTemplate();
 render();
+
+const comparison = $('chat-demo');
+const comparisonFlow = comparison.querySelector('.comparison-flow');
+const comparisonBefore = comparison.querySelector('.comparison-before');
+const comparisonAfter = comparison.querySelector('.comparison-after');
+const comparisonLinkEnd = comparisonBefore.querySelector('[data-comparison-link-end]');
+const comparisonReveal = comparisonAfter.querySelector('.comparison-reveal');
+
+function alignComparison() {
+  if (!comparisonLinkEnd.offsetHeight) return;
+  // Measure the last link's line before rotation, with clearance for the tilted edges.
+  const coverStart = comparisonLinkEnd.offsetTop + comparisonLinkEnd.offsetHeight + 14;
+  comparisonFlow.style.setProperty('--comparison-cover-start', `${coverStart}px`);
+  comparisonFlow.classList.add('comparison-stacked');
+}
+
+alignComparison();
+if ('ResizeObserver' in window) new ResizeObserver(alignComparison).observe(comparisonBefore);
+document.fonts?.ready.then(alignComparison);
+
+let comparisonDrag;
+
+function resetComparison() {
+  comparisonDrag = null;
+  comparisonAfter.classList.remove('comparison-dragging');
+  comparisonAfter.style.removeProperty('translate');
+  comparisonReveal.setAttribute('aria-pressed', 'false');
+}
+
+comparisonAfter.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0 || event.target.closest('a, button')) return;
+  const [, x = 0, y = 0] = getComputedStyle(comparisonAfter).translate.match(/^(-?[\d.]+)px(?: (-?[\d.]+)px)?/) ?? [];
+  comparisonDrag = { id: event.pointerId, x: event.clientX, y: event.clientY, offsetX: Number(x), offsetY: Number(y), moved: false };
+  comparisonAfter.setPointerCapture(event.pointerId);
+});
+
+comparisonAfter.addEventListener('pointermove', event => {
+  const drag = comparisonDrag;
+  if (event.pointerId !== drag?.id) return;
+  const x = event.clientX - drag.x;
+  const y = event.clientY - drag.y;
+  if (!drag.moved && Math.hypot(x, y) < 5) return;
+  drag.moved = true;
+  comparisonAfter.classList.add('comparison-dragging');
+  comparisonAfter.style.translate = `${x + drag.offsetX}px ${y + drag.offsetY}px`;
+});
+
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  comparisonAfter.addEventListener(type, event => {
+    if (event.pointerId !== comparisonDrag?.id) return;
+    const { moved } = comparisonDrag;
+    comparisonDrag = null;
+    if (!moved) return;
+    resetComparison();
+  });
+}
+
+comparisonReveal.addEventListener('click', () => {
+  if (comparisonReveal.getAttribute('aria-pressed') === 'true') {
+    resetComparison();
+    return;
+  }
+  const offset = comparisonBefore.getBoundingClientRect().bottom - comparisonAfter.getBoundingClientRect().top + 10;
+  comparisonAfter.style.translate = `0 ${Math.max(0, offset)}px`;
+  comparisonReveal.setAttribute('aria-pressed', 'true');
+});
+
+comparisonAfter.addEventListener('keydown', event => {
+  if (event.key === 'Escape') resetComparison();
+});
+window.addEventListener('blur', () => {
+  if (comparisonDrag?.moved) resetComparison();
+});
+comparisonAfter.classList.add('comparison-draggable');
+comparisonReveal.hidden = false;
+
+if ('IntersectionObserver' in window && !reducedMotion.matches) {
+  const threshold = 0.4;
+  const observer = new IntersectionObserver(([entry]) => {
+    if (entry.intersectionRatio < threshold) return;
+    comparison.classList.remove('comparison-waiting');
+    comparison.classList.add('comparison-playing');
+    observer.disconnect();
+  }, { threshold });
+
+  comparison.classList.add('comparison-waiting');
+  observer.observe(comparisonBefore);
+}
