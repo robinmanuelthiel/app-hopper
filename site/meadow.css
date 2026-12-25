@@ -191,7 +191,10 @@ dialog::backdrop {background:#132a2170;backdrop-filter:blur(7px)}
 .comparison-stacked .comparison-panel {grid-area:1/1}
 .comparison-stacked .comparison-after {margin-block-start:var(--comparison-cover-start)}
 .comparison-bubble p {margin:0}
-.comparison-bubble .comparison-agent {display:flex;align-items:center;gap:6px;margin:0 0 6px;color:var(--muted);font-size:11px;font-weight:650}
+.comparison-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.comparison-bubble .comparison-agent {display:flex;align-items:center;gap:6px;margin:0;color:var(--muted);font-size:11px;font-weight:650}
+.comparison-count {flex:none;padding:2px 7px;border:1px solid var(--line);border-radius:999px;color:var(--green);font-size:11px;font-weight:650;white-space:nowrap}
+.comparison-after .comparison-count {background:var(--pale)}
 .comparison-before .comparison-agent {color:var(--green)}
 .comparison-agent svg {flex:none;width:22px;height:22px;padding:4px;border:1px solid var(--line);border-radius:50%;background:var(--pale);color:var(--green);fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
 .comparison-bubble .comparison-recommendation {color:var(--muted)}
@@ -336,7 +339,7 @@ body:not(:has(.meadow)) {background:radial-gradient(ellipse 80% 700px at 15% 0,#
   .flock {left:39%;top:25%}
 }
 @media(min-width:821px) and (max-width:980px) {
-  .app-main {width:93%}
+  body:has(#generator:not([hidden])) .site-header,.app-main {width:93%}
   #generator {column-gap:3.1vw;grid-template-columns:minmax(0,1fr) minmax(372px,46%)}
   #generator-title {font-size:7.55vw}
   .intro .lead {font-size:15px}
@@ -355,16 +358,16 @@ body:not(:has(.meadow)) {background:radial-gradient(ellipse 80% 700px at 15% 0,#
   .source-link .source-label,.source-link .source-arrow {display:none}
   .sky-button {width:37px;height:37px;margin:0}
   .sky-button svg {width:17px}
-  body:has(#generator:not([hidden])) {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr auto}
+  body:has(#generator:not([hidden])) {--mobile-home-width:min(92%,546px);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr auto}
   body:has(#generator:not([hidden])) .sky {position:fixed}
-  body:has(#generator:not([hidden])) .site-header {grid-area:1/1/2/2}
+  body:has(#generator:not([hidden])) .site-header {grid-area:1/1/2/2;width:var(--mobile-home-width)}
   .intro {grid-area:2/1/3/2}
   body:has(#generator:not([hidden])) .generator-card {grid-area:3/1/4/2;align-self:start}
-  #generator>.examples {grid-area:4/1/5/2;width:min(calc(100% - 46px),540px);margin:24px auto 0}
-  .chat-comparison {grid-area:5/1/6/2;width:min(calc(100% - 46px),430px);margin-inline:max(23px,calc((100% - 540px)/2)) 0}
+  #generator>.examples {grid-area:4/1/5/2;width:var(--mobile-home-width);margin:24px auto 0}
+  .chat-comparison {grid-area:5/1/6/2;width:min(var(--mobile-home-width),430px);margin-inline:calc((100% - var(--mobile-home-width))/2) 0}
   body:has(#generator:not([hidden])) footer {grid-area:6/1/7/2}
   .app-main:has(#generator:not([hidden])),#generator:not([hidden]) {display:contents}
-  .intro {order:1;margin:0 auto;width:min(calc(100% - 46px),540px);padding:20px 0 0;position:relative}
+  .intro {order:1;margin:0 auto;width:var(--mobile-home-width);padding:20px 0 0;position:relative}
   #generator-title {font-size:clamp(50px,13.85vw,78px);line-height:1}
   .intro .lead {font-size:15px;line-height:1.53;margin-top:16px}
   .privacy-note {margin-top:14px;font-size:11.5px;gap:12px}
@@ -375,7 +378,7 @@ body:not(:has(.meadow)) {background:radial-gradient(ellipse 80% 700px at 15% 0,#
   body:has(#generator:not([hidden])) .meadow {position:fixed;inset:auto 0 0;width:100%}
   .flock {left:48%;width:14%;top:19%}
   .flock b {scale:.6}
-  .generator-card {width:min(92%,546px);margin:24px auto 0;z-index:2;order:3;border-radius:23px}
+  .generator-card {width:var(--mobile-home-width);margin:24px auto 0;z-index:2;order:3;border-radius:23px}
   .card:has(.result:not([hidden])) {margin-top:24px;min-height:355px}
   /* Let the homepage content scroll fully above the fixed meadow. */
   body:has(#generator:not([hidden])) footer {position:relative;order:4;padding:21px 6%;margin-top:calc(var(--land) - 32px)}
